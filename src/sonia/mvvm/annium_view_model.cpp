@@ -17,6 +17,7 @@ void annium_view_model::do_registration(registrar_type& mr)
     
     mr.register_method<&annium_view_model::load_code>("load_code"sv);
     mr.register_method<&annium_view_model::load_file>("load_file"sv);
+    mr.register_method<&annium_view_model::load_image_file>("load_image"sv);
     mr.register_method<&annium_view_model::eval>("eval"sv);
     mr.register_method<&annium_view_model::set_invoker>("setInvoker"sv);
     //using load_annium_t = void(annium_view_model::*)(string_view);
@@ -40,6 +41,12 @@ void annium_view_model::load_file(string_view pathstr)
 {
     fs::path path{ u8string_view{reinterpret_cast<char8_t const*>(pathstr.data()), pathstr.size()} };
     load(path);
+}
+
+void annium_view_model::load_image_file(string_view pathstr)
+{
+    fs::path path{ u8string_view{reinterpret_cast<char8_t const*>(pathstr.data()), pathstr.size()} };
+    load_image(path);
 }
 
 // The code in the scope of what is loaded, compiled once as a function of no arguments (the result is `any`): the script

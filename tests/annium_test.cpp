@@ -311,7 +311,7 @@ void annium_suite_test()
             builder->build_image(srcpath, imagepath);
 
             auto il = std::make_shared<final_view_model<annium_test_model>>();
-            il->load(imagepath);
+            il->load_image(imagepath);
 
             BOOST_CHECK_EQUAL(expected_output, il->output.str());
         }
