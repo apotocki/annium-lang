@@ -41,7 +41,27 @@ if (NOT BUILD_IOS)
 endif()
 
 # Find required packages
-if (DEFINED ENV{BOOST_INCLUDE})
+# An otok output given by the including build (-DOTOK_DIR: PotoHEX's native tests, projects/Common.cmake there): Boost is
+# its products, as Boost::<component> interface targets over otok::Boost<Component> (otok-config.cmake, CMake 3.28+).
+if (DEFINED OTOK_DIR AND NOT TARGET otok::Boost)
+    find_package(Otok CONFIG REQUIRED PATHS ${OTOK_DIR} NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+endif()
+if (TARGET otok::Boost)
+    set(Boost_FOUND TRUE)
+    get_target_property(Boost_INCLUDE_DIRS otok::Boost INTERFACE_INCLUDE_DIRECTORIES)
+    set(Boost_INCLUDE_DIR "${Boost_INCLUDE_DIRS}")
+    foreach (_annium_boost_pair headers:Boost context:BoostContext log:BoostLog log_setup:BoostLog
+             program_options:BoostProgramOptions serialization:BoostSerialization thread:BoostThread
+             filesystem:BoostFilesystem system:Boost)
+        string(REPLACE ":" ";" _annium_boost_pair "${_annium_boost_pair}")
+        list(GET _annium_boost_pair 0 _annium_boost_comp)
+        list(GET _annium_boost_pair 1 _annium_boost_product)
+        if (TARGET otok::${_annium_boost_product} AND NOT TARGET Boost::${_annium_boost_comp})
+            add_library(Boost::${_annium_boost_comp} INTERFACE IMPORTED)
+            set_property(TARGET Boost::${_annium_boost_comp} PROPERTY INTERFACE_LINK_LIBRARIES otok::${_annium_boost_product})
+        endif()
+    endforeach()
+elseif (DEFINED ENV{BOOST_INCLUDE})
     # ENV{BOOST_INCLUDE} points at a vendored Boost checkout (e.g. the iOS pods build) that has
     # no compiled libraries for the components below and no BoostConfig.cmake - go straight to
     # the headers instead of find_package(), which would otherwise fail (or warn) trying to
