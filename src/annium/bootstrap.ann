@@ -112,6 +112,10 @@ inline fn implicit_cast(~string) ~> bool => !empty($0);
 inline fn clone(string) -> string => reinterpret(std.clone($0));
 inline fn starts_with(self: ~ runtime string, $prefix: runtime string) -> bool => reinterpret(std.starts_with(self, $prefix));
 inline fn starts_with(self: ~ constexpr string, $prefix: constexpr string) -> bool => consteval starts_with(self: runtime_cast(self), runtime_cast($prefix));
+inline fn ends_with(self: ~ runtime string, $suffix: runtime string) -> bool => reinterpret(std.ends_with(self, $suffix));
+inline fn ends_with(self: ~ constexpr string, $suffix: constexpr string) -> bool => consteval ends_with(self: runtime_cast(self), runtime_cast($suffix));
+inline fn to_lower(self: ~ runtime string) -> string => reinterpret(std.to_lower(self));
+inline fn to_lower(self: ~ constexpr string) -> string => consteval to_lower(self: runtime_cast(self));
 inline fn substring(self: ~ runtime string, $start: runtime u32, $length: runtime i32 = i32.max) -> string => reinterpret(std.substring(self, $start, $length));
 inline fn substring(self: ~ constexpr string, $start: constexpr u32, $length: constexpr i32 = i32.max) -> string => consteval substring(self: runtime_cast(self), runtime_cast($start), runtime_cast($length));
 
