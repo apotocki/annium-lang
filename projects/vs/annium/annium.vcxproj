@@ -346,15 +346,18 @@ cd /d "$(AnniumParserDir)"
       <Message>Generating annium.tab.cpp, annium.tab.hpp and location.hh from annium.y with bison</Message>
     </CustomBuild>
     <None Include="..\..\..\src\annium\generate_bootstrap.ps1" />
-    <!-- sonia-pygen is a private tool, not vendored into this (public) repo. PythonGenPath is
+    <!-- sonia-pygen is a private tool, not vendored into this (public) repo. PythonGenPath (its main.py) is
          only ever set locally (Directory.Build.local.props, gitignored) - without it this
-         CustomBuild is skipped entirely and vm2.gen.hpp (checked in) is compiled as-is. -->
+         CustomBuild is skipped entirely and vm2.gen.hpp (checked in) is compiled as-is.
+         It runs with otok's python and uv (otok.toml [tool-deps]): uv makes the venv of sonia-pygen's
+         project (its pyproject.toml / uv.lock) on that python, so no Python of the system is used; libclang,
+         which the clang bindings load, is otok's llvm too (beside $(OtokTool_clang), passed to sonia-pygen's libclang option). -->
     <CustomBuild Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm2.hpp" Condition="'$(PythonGenPath)' != ''">
-      <Command>"$(PythonExePath)" "$(PythonGenPath)" -c "$(ProjectDir)..\..\..\pygen.json" -f "%(FullPath)" --base-dir "$(SolutionDir)\"</Command>
+      <Command>"$(OtokTool_uv)" run --quiet --project "$(PythonGenDir)" --python "$(OtokTool_python)" "$(PythonGenPath)" -c "$(ProjectDir)..\..\..\pygen.json" -f "%(FullPath)" --base-dir "$(SolutionDir)\" --libclang "$(PythonGenLibclangDir)"</Command>
       <Outputs>$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm2.gen.hpp</Outputs>
       <Message>Generating vm2.gen.hpp from vm2.hpp via sonia-pygen</Message>
       <BuildInParallel>true</BuildInParallel>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(PythonExePath)" "$(PythonGenPath)" -c "$(ProjectDir)..\..\..\pygen.json" -f "%(FullPath)" --base-dir "$(SolutionDir)\"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(OtokTool_uv)" run --quiet --project "$(PythonGenDir)" --python "$(OtokTool_python)" "$(PythonGenPath)" -c "$(ProjectDir)..\..\..\pygen.json" -f "%(FullPath)" --base-dir "$(SolutionDir)\" --libclang "$(PythonGenLibclangDir)"</Command>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm2.gen.hpp</Outputs>
     </CustomBuild>
     <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm2.hpp" Condition="'$(PythonGenPath)' == ''" />
@@ -519,5 +522,14 @@ cd /d "$(AnniumParserDir)"
        or that of a solution above (Directory.Build.props) -->
   <Target Name="AnniumCheckParserGenerators" BeforeTargets="CustomBuild">
     <Error Condition="'$(OtokTool_flex)'=='' or '$(OtokTool_bison)'==''" Text="flex and bison, which generate the parser, are not installed: run `otok install` in the directory of annium-lang (Otok/tools/otok-tools.props)" />
+  </Target>
+  <!-- python and uv of otok.toml run sonia-pygen with the libclang of its llvm (bin/ of the delivered tool, beside
+       clang), only where PythonGenPath is set -->
+  <PropertyGroup Condition="'$(PythonGenPath)' != ''">
+    <PythonGenDir>$([System.IO.Path]::GetDirectoryName('$(PythonGenPath)'))</PythonGenDir>
+    <PythonGenLibclangDir Condition="'$(OtokTool_clang)' != ''">$([System.IO.Path]::GetDirectoryName('$(OtokTool_clang)'))</PythonGenLibclangDir>
+  </PropertyGroup>
+  <Target Name="AnniumCheckPygenTools" BeforeTargets="CustomBuild" Condition="'$(PythonGenPath)' != ''">
+    <Error Condition="'$(OtokTool_python)'=='' or '$(OtokTool_uv)'=='' or '$(OtokTool_clang)'==''" Text="PythonGenPath is set, but python, uv and llvm (libclang), which run sonia-pygen, are not installed: run `otok install` in the directory of annium-lang (Otok/tools/otok-tools.props)" />
   </Target>
 </Project>
