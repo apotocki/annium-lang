@@ -25,7 +25,8 @@ public:
 
     // scripting
     void load_code(string_view code);
-    void load_file(string_view path);
+    void load_file(string_view path);       // annium sources
+    void load_image_file(string_view path); // a precompiled image (.annc, see annium/vm/image.hpp); "load_image"
     smart_blob eval(string_view code, bool no_return);
 
     void set_invoker(smart_blob);

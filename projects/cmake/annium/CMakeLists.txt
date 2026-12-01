@@ -32,8 +32,13 @@ add_custom_command(
 # The parser, generated in the build directory and never committed: annium.tab.cpp, annium.tab.hpp and location.hh by
 # Bison from annium.y, annium.yy.cpp and annium.yy.hpp by flex from annium.l. The programs: BISON_EXECUTABLE and
 # FLEX_EXECUTABLE when given (the recipes of otok pass those of their toolchains), else the ones `otok install` delivers
-# into Otok/tools/ of annium-lang (otok.toml, otok-tools.cmake), else bison and flex of PATH.
+# into tools/ of the otok output of OTOK_DIR or into Otok/tools/ of annium-lang (otok.toml, otok-tools.cmake), else bison
+# and flex of PATH.
 set(ANNIUM_OTOK_TOOLS ${ANNIUM_HOME}/Otok/tools/otok-tools.cmake)
+# an otok output given by the including build (-DOTOK_DIR) delivers them too
+if (DEFINED OTOK_DIR AND EXISTS ${OTOK_DIR}/tools/otok-tools.cmake)
+    set(ANNIUM_OTOK_TOOLS ${OTOK_DIR}/tools/otok-tools.cmake)
+endif()
 if (EXISTS ${ANNIUM_OTOK_TOOLS})
     include(${ANNIUM_OTOK_TOOLS})
     if (DEFINED Otok_TOOL_bison AND NOT BISON_EXECUTABLE)

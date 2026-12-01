@@ -133,6 +133,7 @@ public:
     void set_host(chained_host::parent_ref phost) { chained_host_->extend(std::move(phost)); }
     void load(fs::path const& srcfile, span<string_view> args = {});
     void load(string_view code, span<string_view> args = {});
+    void load_image(fs::path const& imagefile);
     void build_image(fs::path const& srcfile, fs::path const& imagefile, bool strip);
 
     smart_blob invoke(blob_result& ftor, span<const blob_result> args) noexcept;
@@ -144,7 +145,6 @@ protected:
     void do_compile(internal_function_entity const&);
     void run_main(size_t address);
 
-    void load_image(fs::path const& imagefile, span<string_view> args);
     void expect_sources();
 
     void bootstrap();
@@ -202,6 +202,11 @@ void language::load(fs::path const& srcfile, span<string_view> args)
 void language::load(string_view code, span<string_view> args)
 {
     impl_->load(code, args);
+}
+
+void language::load_image(fs::path const& imagefile)
+{
+    impl_->load_image(imagefile);
 }
 
 void language::build_image(fs::path const& srcfile, fs::path const& imagefile, bool strip)
@@ -273,10 +278,6 @@ void annium_impl::load(fs::path const& f, span<string_view> args)
     SCOPE_EXIT([this]() { timing_ = nullptr; });
 #endif
     try {
-        if (f.extension() == image_file_extension) {
-            load_image(f, args);
-            return;
-        }
         expect_sources();
         bootstrap();
         ANNIUM_TIMING_LAP("bootstrap");
@@ -345,12 +346,14 @@ void annium_impl::build_image(fs::path const& srcfile, fs::path const& imagefile
     }
 }
 
-void annium_impl::load_image(fs::path const& f, span<string_view> args)
+void annium_impl::load_image(fs::path const& f)
 {
+#if ANNIUM_LOAD_TIMING
+    load_timing timing{ f.generic_string() };
+    timing_ = &timing;
+    SCOPE_EXIT([this]() { timing_ = nullptr; });
+#endif
     std::string name = f.generic_string();
-    if (!args.empty()) {
-        throw exception("annium image '%1%': arguments are not supported for a precompiled image"_fmt % name);
-    }
     if (content_ != content::none) {
         throw exception("annium image '%1%' can only be loaded into an empty language instance"_fmt % name);
     }
@@ -365,10 +368,14 @@ void annium_impl::load_image(fs::path const& f, span<string_view> args)
     }
     ANNIUM_TIMING_LAP("read");
 
-    size_t address = annium::load_image(environment_->bvm(), image, name);
-    content_ = content::image;
-    ANNIUM_TIMING_LAP("image");
-    run_main(address);
+    try {
+        size_t address = annium::load_image(environment_->bvm(), image, name);
+        content_ = content::image;
+        ANNIUM_TIMING_LAP("image");
+        run_main(address);
+    } catch (error const& e) {
+        throw exception(environment_->print(e));
+    }
 }
 
 void annium_impl::run_main(size_t address)

@@ -22,6 +22,8 @@ void std_object::do_registration(registrar_type& mr)
     mr.register_method<&std_object::clone_value>("clone"sv);
 
     mr.register_method<&std_object::starts_with>("starts_with"sv);
+    mr.register_method<&std_object::ends_with>("ends_with"sv);
+    mr.register_method<&std_object::to_lower>("to_lower"sv);
     mr.register_method<&std_object::substring>("substring"sv);
     mr.register_method<&std_object::trim_start>("trim_start"sv);
     mr.register_method<&std_object::trim_end>("trim_end"sv);
@@ -52,6 +54,23 @@ blob_result std_object::clone_value(blob_result val)
 bool std_object::starts_with(string_view target, string_view prefix) const
 {
     return target.starts_with(prefix);
+}
+
+bool std_object::ends_with(string_view target, string_view suffix) const
+{
+    return target.ends_with(suffix);
+}
+
+// ASCII letters only (a file name's extension from an identifier: "MD5" -> "md5"); other bytes - UTF-8 too - as they are
+blob_result std_object::to_lower(string_view target) const
+{
+    std::string result{ target };
+    for (char& c : result) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    smart_blob r{ string_blob_result(result) };
+    r.allocate();
+    return r.detach();
 }
 
 string_view std_object::substring(string_view target, uint32_t start, int32_t length) const

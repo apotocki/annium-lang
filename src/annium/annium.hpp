@@ -24,9 +24,13 @@ public:
 
     void set_cout_writer(function<void(string_view)>);
     void set_host(invocation::invocable*);
-    // a file with the image extension (.annc, see vm/image.hpp) is loaded as a precompiled image
+    // loads annium sources (always sources, whatever the file's extension)
     void load(fs::path const& srcfile, span<string_view> args = {});
     void load(string_view code, span<string_view> args = {});
+
+    // loads a precompiled image (see build_image, vm/image.hpp) and runs it; only into an empty language
+    // instance (no sources loaded before it, none after it); an image takes no arguments
+    void load_image(fs::path const& imagefile);
 
     // compiles `srcfile` without running it and writes the precompiled image to `imagefile`;
     // `strip` leaves out the diagnostics (see save_image in vm/image.hpp)

@@ -27,6 +27,8 @@ public:
 
     // strings
     bool starts_with(string_view target, string_view prefix) const;
+    bool ends_with(string_view target, string_view suffix) const;
+    blob_result to_lower(string_view target) const; // ASCII letters only
     string_view substring(string_view target, uint32_t start, int32_t length = -1) const;
     string_view trim_start(string_view target, string_view chars) const;
     string_view trim_end(string_view target, string_view chars) const;
