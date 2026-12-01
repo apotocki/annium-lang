@@ -107,3 +107,10 @@ assert_equal(obj.name, "test");
 
 obj.name = "test2";
 assert_equal(obj.name, "test2");
+
+// a concatenation as the value of a runtime object's property (the setter's `$value: runtime` names no type)
+let suffix = "3";
+obj.name = "test" .. suffix;
+assert_equal(obj.name, "test3");
+obj.name = "te" .. "st4";
+assert_equal(obj.name, "test4");

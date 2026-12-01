@@ -22,8 +22,8 @@ string_concat_pattern::try_match(fn_compiler_context& ctx, prepared_call const& 
 {
     environment& e = ctx.env();
     
-    // Verify expected result type is string
-    if (exp && exp.type != e.get(builtin_eid::string)) {
+    // Verify expected result type is string (an expectation of a modifier only - `$value: runtime` - names no type)
+    if (exp.type && exp.type != e.get(builtin_eid::string)) {
         return std::unexpected(make_error<type_mismatch_error>(call.location, exp.type, "string"sv));
     }
     
