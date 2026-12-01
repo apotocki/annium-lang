@@ -1,5 +1,4 @@
 {
-  "vs_clang_path": "C:\\Program Files\\LLVM\\bin",
   "include_dirs": [
     "modules/sonia-prime",
     "modules/dataforge/include",

@@ -66,11 +66,10 @@ using YYLTYPE = annium_lang::parser::location_type;
 
 #define YY_USER_ACTION update_location(*yylloc, yytext);
 
-#ifdef BOOST_WINDOWS
-#	include <io.h>	// read();
-#	define read _read
-#	define fileno _fileno
-#endif
+// The scanner reads only the buffer annium_parser.cpp gives it (annium_lang_scan_buffer), never a FILE: yyin is
+// not used, so the input is at its end as soon as flex would read more. Without this flex generates a yyread() of
+// its own, read(fileno(yyin), ...), which needs <io.h> on Windows (and passes a size_t count to _read's unsigned).
+#define YY_INPUT(buf, result, max_size) (result = YY_NULL)
 
 #define text_view string_view{yytext, (size_t)yyleng}
 #define location resource_location{ yylloc->begin.line, yylloc->begin.column, ctx.get_resource_id() }
