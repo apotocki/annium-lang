@@ -284,8 +284,8 @@ HASHTAG					"#"
 
 <STR>{
 	(([\x20-\x7e\xa\xd]{-}[\"\\])|{UEASC})+
-	\\({DIGIT}+|[abfnrtv\\\'\"])
-	\\[xX][0-9a-fA-F]+
+	\\[bfnrt\\/\'\"]
+	\\u[0-9a-fA-F]{4}
 	\" {
 		variant_emplace(annotated_string_view{string_view{yyextra->str_buff_begin, yytext}, yyextra->loc_stack.back()});
 		yyextra->loc_stack.pop_back();
@@ -296,8 +296,8 @@ HASHTAG					"#"
 
 <STR2>{
 	(([\x20-\x7e\xa\xd]{-}[\'\\])|{UEASC})+
-	\\({DIGIT}+|[abfnrtv\\\'\"])
-	\\[xX][0-9a-fA-F]+
+	\\[bfnrt\\/\'\"]
+	\\u[0-9a-fA-F]{4}
 	\' {
 		variant_emplace(annotated_string_view{string_view{yyextra->str_buff_begin, yytext}, yyextra->loc_stack.back()});
 		yyextra->loc_stack.pop_back();

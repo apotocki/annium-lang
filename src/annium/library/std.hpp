@@ -36,6 +36,10 @@ public:
     bool contains(string_view target, string_view needle) const;
     blob_result replace(string_view target, string_view from, string_view to) const; // all occurrences
 
+    // encodings: a string (UTF-8) <-> its bytes in a named encoding
+    blob_result encode(string_view text, string_view encoding, bool replace) const; // -> [u8]
+    blob_result decode(std::span<const uint8_t> bytes, string_view encoding, bool replace) const; // -> string
+
     // regex
     blob_result regex_object(string_view pattern);
     blob_result regex_search(string_view target, smart_blob re);

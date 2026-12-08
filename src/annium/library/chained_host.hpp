@@ -44,6 +44,7 @@ protected:
     small_vector<parent_ref, 2> parents_;
 
     shared_ptr<invocation::invocable> std_;
+    shared_ptr<invocation::invocable> json_;
 };
 
 }

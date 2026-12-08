@@ -4,6 +4,7 @@
 #include "sonia/config.hpp"
 #include "chained_host.hpp"
 #include "std.hpp"
+#include "json.hpp"
 
 namespace annium {
 
@@ -14,11 +15,15 @@ void chained_host::do_registration(registrar_type& mr)
     mr.register_readonly_property("std", [](chained_host const& self) -> blob_result {
         return object_blob_result(self.std_);
     });
+    mr.register_readonly_property("__json", [](chained_host const& self) -> blob_result {
+        return object_blob_result(self.json_);
+    });
     //mr.register_method<&std_host::eftor_call>("eftor_call");
 }
 
 chained_host::chained_host()
     : std_{ make_shared<std_object>() }
+    , json_{ make_shared<json_library>() }
 {}
 
 void chained_host::extend(parent_ref parent)

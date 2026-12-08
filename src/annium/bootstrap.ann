@@ -148,6 +148,27 @@ inline fn contains(self: ~ constexpr string, $needle: constexpr string) -> bool 
 inline fn replace(self: ~ runtime string, $from: runtime string, $to: runtime string) -> string => reinterpret(std.replace(self, $from, $to));
 inline fn replace(self: ~ constexpr string, $from: constexpr string, $to: constexpr string) -> string => consteval replace(self: runtime_cast(self), runtime_cast($from), runtime_cast($to));
 
+// encode/decode: a string (UTF-8 text) <-> its bytes in the encoding named by $encoding ("utf-8",
+// "utf-16le", "utf-16be", "utf-32le", "utf-32be"; any name ICU knows - "windows-1251", "cp866",
+// "koi8-r", ... - where the runtime is built with ICU). on_error: .strict fails on an ill-formed
+// input sequence or a character the encoding can't represent; .replace puts U+FFFD (decode) or
+// '?' (a character the target encoding lacks) in its place. encode is strict by default, decode
+// replaces by default (bytes from files and hosts aren't always well-formed). Runtime only, a
+// constant argument included: no constant folding (unlike the string functions above).
+enum encoding_error { strict, replace }
+inline fn encode(self: ~ runtime string, $encoding: runtime string = "utf-8", on_error: runtime encoding_error = .strict) -> [u8] => reinterpret(std.encode(self, $encoding, to_integer(on_error) == 1));
+inline fn decode(self: runtime [u8], $encoding: runtime string = "utf-8", on_error: runtime encoding_error = .replace) -> string => reinterpret(std.decode(self, $encoding, to_integer(on_error) == 1));
+
+// JSON (natively implemented, library/annium_json.cpp, behind the host's `__json`):
+// json::escape(s) is the inside of a JSON string literal for s - `"` and `\` escaped, U+0000..U+001F
+// as \b \f \n \r \t or \u00XX, everything else (non-ASCII too) as it is; json::quote(s) is the
+// whole literal, escape(s) in quotes.
+extern var __json: object;
+inline fn json::escape(runtime string) -> string => reinterpret(__json.escape($0));
+inline fn json::escape(constexpr string) -> string => consteval json::escape(runtime_cast($0));
+inline fn json::quote(runtime string) -> string => reinterpret(__json.quote($0));
+inline fn json::quote(constexpr string) -> string => consteval json::quote(runtime_cast($0));
+
 // UNIONS
 // When only one side is a union, unwrap it and compare its active value against the plain other
 // side. When BOTH sides are unions (e.g. two enum values), the two single-sided overloads below

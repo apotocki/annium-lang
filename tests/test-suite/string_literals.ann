@@ -1,0 +1,17 @@
+// Escape sequences in string literals: \" \' \\ \/ \b \f \n \r \t and \uXXXX (a UTF-16 code unit,
+// a surrogate pair for a code point above U+FFFF); the result is UTF-8.
+assert_equal(size("\""), 1);
+assert_equal(size('\''), 1);
+assert_equal(size("\\"), 1);
+assert_equal("\/", "/");
+assert_equal(size("\b\f\n\r\t"), 5);
+assert_equal("a\\b".find("\\"), 1);
+
+assert_equal(size("\u0001"), 1);
+assert_equal("A", "A");
+assert_equal("é", "é");
+assert_equal("При", "При");
+assert_equal(size("€"), 3);
+assert_equal(size("😀"), 4); // U+1F600 as a surrogate pair
+assert_equal("😀", "😀");
+assert_equal('"', "\"");

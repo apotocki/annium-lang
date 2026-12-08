@@ -1,0 +1,20 @@
+// json::escape / json::quote (bootstrap.ann, library/annium_json.cpp)
+assert_equal(json::escape("a\"b\\c"), "a\\\"b\\\\c");
+assert_equal(json::escape("tab\there"), "tab\\there");
+assert_equal(json::escape("\b\f\n\r"), "\\b\\f\\n\\r");
+assert_equal(json::escape("\u0001"), "\\u0001");
+assert_equal(json::escape("\u001f"), "\\u001f");
+assert_equal(json::escape("Привет / €"), "Привет / €");
+assert_equal(json::escape(""), "");
+assert_equal(json::quote("say \"hi\""), "\"say \\\"hi\\\"\"");
+assert_equal(json::quote(""), "\"\"");
+
+// a runtime argument
+let name = runtime_cast("ZX \"tape\"\\1");
+assert_equal(json::escape(name), "ZX \\\"tape\\\"\\\\1");
+assert_equal("\"zxname\":" .. json::quote(name), "\"zxname\":\"ZX \\\"tape\\\"\\\\1\"");
+assert_equal(json::escape(runtime_cast("\u0001\n")), "\\u0001\\n");
+
+// a constant argument folds: no runtime call
+let cs: string = json::quote("a\"b");
+assert_equal(cs, "\"a\\\"b\"");

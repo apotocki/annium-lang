@@ -630,3 +630,19 @@ an access violation. Calls of a script's handler by a host (`annium_callable::in
 **Fix:** the `shared_ptr` is copied.
 
 **Test coverage added:** `tests/test-suite/captures.ann` (a callable variable called twice).
+
+## `\uXXXX` in string literals was unusable, and the lexer accepted escapes the parser rejected
+
+**Files:** `modules/sonia-prime/sonia/utility/parsers/utility.hpp` (`normilize_json_string_aux`), `src/annium/annium.l`
+
+A literal's value is built by sonia-prime's `normilize_json_string`. It handled the four-hex-digit escape under the letter
+`e` instead of `u`, so a JSON `A` (which sonia-prime's own JSON lexer accepts) threw "unexpected string character";
+it also advanced the output iterator once more after `to_utf8` had already done so, and turned a surrogate pair into two
+invalid 3-byte sequences. On the Annium side the lexer accepted `\x..`, `\0`/digits, `\a`, `\v` — all of which the
+unescaper then rejected — and didn't accept `\u` or `\/` at all.
+
+**Fix:** `normilize_json_string_aux` takes `\uXXXX`, combines a high + low surrogate pair into one code point (a lone
+surrogate is an error) and leaves the iterator advance to `to_utf8`. The lexer's escape rules are now exactly the
+unescaper's set: `\" \' \\ \/ \b \f \n \r \t \uXXXX`.
+
+**Test coverage added:** `tests/test-suite/string_literals.ann`.

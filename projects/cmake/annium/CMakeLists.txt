@@ -208,6 +208,7 @@ set (LIBRARY_SOURCES
 
     ${ANNIUM_SRC}/annium/library/annium_library.cpp
     ${ANNIUM_SRC}/annium/library/annium_std.cpp
+    ${ANNIUM_SRC}/annium/library/annium_json.cpp
     ${ANNIUM_SRC}/annium/library/annium_chained_host.cpp
     ${ANNIUM_SRC}/annium/vm/annium_vm.cpp
     ${ANNIUM_SRC}/annium/vm/image.cpp
@@ -225,6 +226,17 @@ target_link_libraries(${LIBRARY_NAME} PUBLIC numetron)
 
 if(NOT DO_NOT_LINK_BOOST_HEADERS)
 target_link_libraries(${LIBRARY_NAME} PRIVATE Boost::headers)
+endif()
+
+# ANNIUM_WITH_ICU (the top CMakeLists.txt): PUBLIC, the tests skip the suite's ICU tests without it
+if(ANNIUM_WITH_ICU)
+    target_compile_definitions(${LIBRARY_NAME} PUBLIC ANNIUM_WITH_ICU)
+    if(TARGET otok::ICU)
+        target_link_libraries(${LIBRARY_NAME} PUBLIC otok::ICU)
+    else()
+        find_package(ICU REQUIRED COMPONENTS uc data)
+        target_link_libraries(${LIBRARY_NAME} PUBLIC ICU::uc ICU::data)
+    endif()
 endif()
 
 if(MSVC)

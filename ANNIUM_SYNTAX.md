@@ -20,6 +20,16 @@ From `ANNIUM_BUILTIN_QNAMES_SEQ` / `ANNIUM_BUILTIN_TYPES_SEQ` (`src/annium/envir
 | `typename` | the type of types — see "typename-mode parameters" below |
 | `tuple`, `array`, `function`, `functor`, `union` | compound/structural type constructors |
 
+## String literals
+
+`"..."` or `'...'`. A `string` holds UTF-8 bytes; the source text between the quotes is taken as is (UTF-8), except for the escape sequences `\"`, `\'`, `\\`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t` and `\uXXXX` — a UTF-16 code unit in four hex digits, written as a surrogate pair (`"😀"`) for a code point above U+FFFF, stored as its UTF-8 bytes. Any other `\` sequence is a lexical error (`annium.l`, `<STR>`/`<STR2>`; the value is built by `normilize_json_string`, sonia-prime's `parsers/utility.hpp`). Tests: `tests/test-suite/string_literals.ann`.
+
+String functions (`substring`, `find`, `trim_*`, ...) count in bytes, not code points: `substring(self: s, $start, $length)` takes `$length` bytes from byte `$start` (all the rest by default; a negative `$length` drops that many bytes from the end; an empty string when `$start` is past the end), and `find` gives the byte offset of the first occurrence, or -1.
+
+Bytes ↔ string: `s.encode($encoding = "utf-8", on_error: encoding_error = .strict) -> [u8]` and `b.decode($encoding = "utf-8", on_error: encoding_error = .replace) -> string`; the encoding is a name (`"utf-16le"`, `"windows-1251"`, ...): UTF-8/16LE/16BE/32LE/32BE always, any ICU encoding where the runtime is built with ICU (`AnniumWithIcu` / `ANNIUM_WITH_ICU`). `.replace` gives U+FFFD for an ill-formed input sequence and `?` for a character the target encoding lacks. Tests: `tests/test-suite/encoding.ann`, `encoding_icu.ann` (`"requires": ["icu"]` in `annium_suite.json`: skipped by a build without ICU).
+
+JSON: `json::escape(s)` (the inside of a JSON string literal) and `json::quote(s)` (the literal with its quotes), always available, constant-folded for a constant argument. Tests: `tests/test-suite/json.ann`.
+
 ## Function/parameter declaration
 
 A parameter is written as (informally, several grammar productions in `annium.y:780-861` cover the combinations):

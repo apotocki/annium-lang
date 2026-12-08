@@ -28,6 +28,10 @@ else()
 endif()
 option(ANNIUM_BUILD_TESTS "Build annium_tests" ${_annium_tests_default})
 
+# std's encode/decode of any encoding ICU knows (src/annium/library/annium_std.cpp, dataforge's ICU quarks); without it
+# UTF-8, UTF-16 and UTF-32 only. ICU comes from the otok output when it has one (otok::ICU), else find_package(ICU).
+option(ANNIUM_WITH_ICU "std's encode/decode through ICU" OFF)
+
 # Set output directories. Skip this for the iOS toolchain (projects/ios/ios.toolchain.cmake
 # sets BUILD_IOS): Xcode is a multi-config generator there that already splits products by
 # $(CONFIGURATION)-$(EFFECTIVE_PLATFORM_NAME) (e.g. Release-iphoneos vs

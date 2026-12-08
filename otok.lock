@@ -43,6 +43,21 @@ source = { git = "https://github.com/google/googletest", commit = "063de7e9578f8
 license = "BSD-3-Clause"
 tool-dependencies = ["cmake@4.5.1", "ninja@1.13.2"]
 
+[[package]]
+library = "icu4c"
+target = "windows"
+build-on = ["windows/msvc"]
+recipe = "apotocki/icu4c"
+variant = "windows"
+version = "79.1"
+revision = 4
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "e68d988f05d6151be14e7a9003ac1ee2aee577b9", path = "recipes/icu4c/79/windows" }
+recipe-sha256 = "86403430e27cfcfb6d71f1fdcdf091d155016555bc41e1fd5b96b7b79693d823"
+source = { url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz", sha256 = "06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99" }
+resources = [{ name = "data", url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-data-bin-l.zip", sha256 = "72489fb316a60ae1c1da205866edd01b17e8fbf8354ad0615e6cc60f74e08811" }, { name = "data_sources", url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-data.zip", sha256 = "b3a430009bb5fab77b1a4b98fab85cc8f887e26d4e4166121724298ae14d7224" }]
+license = "Unicode-3.0"
+tool-dependencies = ["make@4.4.1", "python@3.15.2"]
+
 [[tool-package]]
 library = "bison"
 build-on = ["windows/msvc"]

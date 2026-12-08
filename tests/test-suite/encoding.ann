@@ -1,0 +1,48 @@
+// encode/decode: a string (UTF-8) <-> its bytes in a named encoding (bootstrap.ann).
+
+// UTF-8 (the default)
+assert_equal(size("abc".encode()), 3);
+assert_equal("é".encode()[0], 195); // 0xC3
+assert_equal("é".encode()[1], 169); // 0xA9
+assert_equal("é".encode().decode(), "é");
+
+let rt = runtime_cast("Привет");
+let rb = rt.encode();
+assert_equal(size(rb), 12);
+assert_equal(rb[0], 208); // 0xD0
+assert_equal(rb.decode(), "Привет");
+assert_equal(rb.decode("UTF-8"), "Привет");
+assert_equal(size(runtime_cast("").encode()), 0);
+assert_equal(runtime_cast("").encode().decode(), "");
+
+// UTF-16 / UTF-32
+let u16 = runtime_cast("A€").encode("utf-16le");
+assert_equal(size(u16), 4);
+assert_equal(u16[0], 65);
+assert_equal(u16[1], 0);
+assert_equal(u16[2], 172); // 0x20AC
+assert_equal(u16[3], 32);
+assert_equal(u16.decode("UTF-16LE"), "A€");
+
+let u16be = runtime_cast("A€").encode("utf-16be");
+assert_equal(u16be[0], 0);
+assert_equal(u16be[1], 65);
+assert_equal(u16be[2], 32);
+assert_equal(u16be[3], 172);
+assert_equal(u16be.decode("utf_16_be"), "A€");
+
+let emoji = runtime_cast("😀");
+assert_equal(size(emoji.encode("utf-16le")), 4); // a surrogate pair
+assert_equal(size(emoji.encode("utf-32le")), 4);
+assert_equal(emoji.encode("utf-32be").decode("utf-32be"), "😀");
+assert_equal(emoji.encode("utf-16le").decode("utf-16le"), "😀");
+
+// ill-formed input: decode replaces by default, on_error: .strict fails (not tested: a failure ends the script)
+let bad = runtime_cast("€").encode("utf-16be"); // 20 AC: a continuation byte without a lead byte
+assert_equal(bad.decode(), " �");
+assert_equal(bad.decode(on_error: .replace), " �");
+let odd = runtime_cast("ab").encode("utf-16le"); // 61 00 62 00
+assert_equal(odd.decode("utf-32le"), "�"); // 4 bytes: U+00620061 is above U+10FFFF
+assert_equal(runtime_cast("abc").encode().decode("utf-16le"), "扡�"); // 61 62 | 63: an unfinished code unit
+let lone = runtime_cast("é").encode("utf-16le").decode("utf-16le", on_error: .strict);
+assert_equal(lone, "é");

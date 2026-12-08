@@ -36,6 +36,14 @@ recipe = "apotocki/gmp"
 version = "~> 6.3"
 linkage = "static"
 
+# ICU's converters for std's encode/decode of any encoding besides UTF-8/16/32, through dataforge's icu quarks; used
+# only where AnniumWithIcu is true (Directory.Build.targets: ANNIUM_WITH_ICU and the ICU product). Static, as in
+# dataforge's own otok.toml.
+[deps.icu4c]
+recipe = "apotocki/icu4c"
+version = "~> 79.1"
+linkage = "static"
+
 # flex and bison for the parser (src/annium/annium.l, annium.y), in Otok/tools/ with otok-tools.props, which
 # Directory.Build.props imports: annium.vcxproj runs $(OtokTool_flex) and $(OtokTool_bison) at every build where
 # the grammar changed, into its intermediate directory: the parser is not committed. win_flex and win_bison of

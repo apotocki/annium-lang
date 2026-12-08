@@ -10,5 +10,19 @@
   </PropertyGroup>
   <Import Project="$(_ParentDirectoryBuildTargetsFile)" Condition="'$(_ParentDirectoryBuildTargetsFile)' != ''" />
 
+  <!--
+    AnniumWithIcu=true (Directory.Build.local.props, or a solution above): std's encode/decode take any encoding ICU
+    knows (ANNIUM_WITH_ICU, src/annium/library/annium_std.cpp) and the executables link ICU (the ICU product of
+    otok.toml's icu4c); without it they take UTF-8, UTF-16 and UTF-32 only.
+  -->
+  <PropertyGroup Condition="'$(AnniumWithIcu)' == 'true'">
+    <OtokProducts>$(OtokProducts);ICU</OtokProducts>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(AnniumWithIcu)' == 'true'">
+    <ClCompile>
+      <PreprocessorDefinitions>ANNIUM_WITH_ICU;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
   <Import Project="$(MSBuildThisFileDirectory)Otok\otok.targets" Condition="'$(AnniumOwnOtok)' == 'true'" />
 </Project>

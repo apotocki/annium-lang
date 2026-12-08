@@ -5,8 +5,15 @@
 #include "std.hpp"
 
 #include <regex>
+#include <cstdio>
 
 #include <numetron/basic_integer.hpp>
+
+#include <dataforge/unicode/utf.hpp>
+#include <dataforge/quark_push_iterator.hpp>
+#ifdef ANNIUM_WITH_ICU
+#   include <dataforge/unicode/icu.hpp>
+#endif
 
 namespace annium {
 
@@ -30,6 +37,8 @@ void std_object::do_registration(registrar_type& mr)
     mr.register_method<&std_object::find>("find"sv);
     mr.register_method<&std_object::contains>("contains"sv);
     mr.register_method<&std_object::replace>("replace"sv);
+    mr.register_method<&std_object::encode>("encode"sv);
+    mr.register_method<&std_object::decode>("decode"sv);
 }
 
 blob_result std_object::to_integer(string_view str)
@@ -149,6 +158,222 @@ blob_result std_object::replace(string_view target, string_view from, string_vie
     smart_blob r{ string_blob_result(result) };
     r.allocate();
     return r.detach();
+}
+
+//// encode/decode: a string (UTF-8) <-> its bytes in a named encoding, through dataforge's converters.
+// UTF-8, UTF-16LE/BE and UTF-32LE/BE are converted by dataforge itself; any other name goes to ICU when
+// built with ANNIUM_WITH_ICU (AnniumWithIcu in Directory.Build.targets, ANNIUM_WITH_ICU in CMake) and is
+// an error otherwise. `replace`: an ill-formed sequence of the input becomes U+FFFD (a character the
+// target encoding can't represent becomes '?'), otherwise the call fails.
+namespace {
+
+enum class utf_encoding { none, utf8, utf16le, utf16be, utf32le, utf32be };
+
+// "UTF-8", "utf8", "UTF_16LE", ... -> the encoding dataforge converts without ICU
+utf_encoding utf_encoding_of(string_view name)
+{
+    std::string n;
+    for (char c : name) {
+        if (c == '-' || c == '_' || c == ' ') continue;
+        n.push_back((c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c);
+    }
+    if (n == "utf8") return utf_encoding::utf8;
+    if (n == "utf16le") return utf_encoding::utf16le;
+    if (n == "utf16be") return utf_encoding::utf16be;
+    if (n == "utf32le") return utf_encoding::utf32le;
+    if (n == "utf32be") return utf_encoding::utf32be;
+    return utf_encoding::none;
+}
+
+// Pushes `input` through the quark chain into `out`.
+template <typename ChainT, typename InputT, typename OutT>
+void convert_into(ChainT&& chain, std::span<const InputT> input, OutT& out)
+{
+    dataforge::quark_push_iterator it{ std::forward<ChainT>(chain), std::back_inserter(out) };
+    using input_element_type = typename decltype(it)::converter_type::input_element_type;
+    if (!input.empty()) {
+        it << dataforge::span_cast<const input_element_type>(input);
+    }
+    it.finish();
+}
+
+#ifdef ANNIUM_WITH_ICU
+// The error handler of dataforge's ICU quarks (see icu_basic_escaper_handler): with `replace`, a character
+// the encoding can't represent becomes '?' and an ill-formed byte sequence U+FFFD; otherwise the first such
+// place is kept in `failure` (the converter goes on: ICU's callbacks can't throw) and the caller fails.
+struct icu_error_handler
+{
+    bool replace = false;
+    std::string* failure = nullptr;
+    mutable std::vector<char16_t> replacement;
+
+    std::span<const char16_t> char16_replacement() const { return replacement; }
+    void replacement_clear() { replacement.clear(); }
+
+    static bool is_conversion_error(UErrorCode const* e)
+    {
+        return *e == U_INVALID_CHAR_FOUND || *e == U_TRUNCATED_CHAR_FOUND || *e == U_ILLEGAL_CHAR_FOUND;
+    }
+
+    void fail(std::string msg) const
+    {
+        if (failure && failure->empty()) *failure = std::move(msg);
+    }
+
+    // from Unicode: `cp` can't be encoded
+    void operator()(UChar32 cp, UErrorCode* e) const
+    {
+        if (!is_conversion_error(e)) return;
+        if (!replacement.empty()) { // the replacement itself can't be encoded
+            replacement.clear();
+            return;
+        }
+        if (replace) {
+            replacement.push_back(u'?');
+        } else {
+            char buf[64];
+            std::snprintf(buf, sizeof buf, "U+%04X can't be encoded", static_cast<unsigned>(cp));
+            fail(buf);
+        }
+    }
+
+    // to Unicode: `units` are ill-formed
+    void operator()(std::span<const char> units, UErrorCode* e) const
+    {
+        if (!is_conversion_error(e)) return;
+        if (replace) {
+            replacement.push_back(0xFFFD);
+        } else {
+            std::string msg = "ill-formed input:";
+            for (char c : units) {
+                char buf[8];
+                std::snprintf(buf, sizeof buf, " %02X", static_cast<unsigned>(static_cast<unsigned char>(c)));
+                msg += buf;
+            }
+            fail(std::move(msg));
+        }
+    }
+
+    [[noreturn]] void operator()(std::string const& err) const
+    {
+        throw std::runtime_error((failure && !failure->empty()) ? *failure : err);
+    }
+
+    [[noreturn]] void operator()(std::string const& err, std::string const&, UErrorCode errCode) const
+    {
+        throw std::runtime_error(errCode == U_FILE_ACCESS_ERROR ? std::string{ "unknown encoding" } : err + ", ICU error " + std::to_string((int)errCode));
+    }
+
+    [[noreturn]] void operator()(std::string const& err, UErrorCode errCode, UConverter*) const
+    {
+        throw std::runtime_error(err + ", ICU error " + std::to_string((int)errCode));
+    }
+};
+#endif
+
+template <typename Utf8QrkT>
+blob_result encode_impl(string_view text, string_view encoding, bool replace, Utf8QrkT const& utf8src)
+{
+    using namespace dataforge;
+    std::vector<uint8_t> out;
+    auto input = std::span{ reinterpret_cast<char8_t const*>(text.data()), text.size() };
+    switch (utf_encoding_of(encoding)) {
+    case utf_encoding::utf8: convert_into(utf8src | utf32 | utf8, input, out); break;
+    case utf_encoding::utf16le: convert_into(utf8src | utf16 | le, input, out); break;
+    case utf_encoding::utf16be: convert_into(utf8src | utf16 | be, input, out); break;
+    case utf_encoding::utf32le: convert_into(utf8src | utf32 | le, input, out); break;
+    case utf_encoding::utf32be: convert_into(utf8src | utf32 | be, input, out); break;
+    default: {
+#ifdef ANNIUM_WITH_ICU
+        std::string name{ encoding }, failure;
+        icu_qrk<icu_error_handler> target{ name.c_str() };
+        target.errh_.replace = replace;
+        target.errh_.failure = &failure;
+        convert_into(utf8src | utf16 | target, input, out);
+        if (!failure.empty()) throw std::runtime_error(failure);
+#else
+        (void)replace;
+        throw std::runtime_error("unknown encoding (built without ICU: UTF-8, UTF-16LE/BE, UTF-32LE/BE only)");
+#endif
+    }
+    }
+    return array_blob_result(std::span<uint8_t>{ out }, true);
+}
+
+template <typename Utf16QrkT, typename Utf32QrkT>
+blob_result decode_impl(std::span<const uint8_t> bytes, string_view encoding, bool replace, Utf16QrkT const& utf16src, Utf32QrkT const& utf32src)
+{
+    using namespace dataforge;
+    std::string out;
+    utf_encoding enc = utf_encoding_of(encoding);
+    // a tail too short for one UTF-16/32 code unit
+    size_t unit = (enc == utf_encoding::utf16le || enc == utf_encoding::utf16be) ? 2 : (enc == utf_encoding::utf32le || enc == utf_encoding::utf32be) ? 4 : 1;
+    size_t tail = bytes.size() % unit;
+    if (tail && !replace) throw std::runtime_error("unfinished code unit at the end");
+    auto input = bytes.first(bytes.size() - tail);
+    switch (enc) {
+    case utf_encoding::utf8: {
+        auto chars = std::span{ reinterpret_cast<char8_t const*>(input.data()), input.size() };
+        if (replace) {
+            utf8_qrk<replace_error_handler> utf8r;
+            convert_into(utf8r | utf32 | utf8, chars, out);
+        } else {
+            convert_into(utf8 | utf32 | utf8, chars, out);
+        }
+        break;
+    }
+    case utf_encoding::utf16le: convert_into(le | utf16src | utf8, input, out); break;
+    case utf_encoding::utf16be: convert_into(be | utf16src | utf8, input, out); break;
+    case utf_encoding::utf32le: convert_into(le | utf32src | utf8, input, out); break;
+    case utf_encoding::utf32be: convert_into(be | utf32src | utf8, input, out); break;
+    default: {
+#ifdef ANNIUM_WITH_ICU
+        std::string name{ encoding }, failure;
+        icu_qrk<icu_error_handler> source{ name.c_str() };
+        source.errh_.replace = replace;
+        source.errh_.failure = &failure;
+        convert_into(source | utf16 | utf8, std::span{ reinterpret_cast<char const*>(input.data()), input.size() }, out);
+        if (!failure.empty()) throw std::runtime_error(failure);
+#else
+        throw std::runtime_error("unknown encoding (built without ICU: UTF-8, UTF-16LE/BE, UTF-32LE/BE only)");
+#endif
+    }
+    }
+    if (tail) out += "\xEF\xBF\xBD"; // U+FFFD for the incomplete code unit
+    smart_blob r{ string_blob_result(out) };
+    r.allocate();
+    return r.detach();
+}
+
+}
+
+blob_result std_object::encode(string_view text, string_view encoding, bool replace) const
+{
+    using namespace dataforge;
+    try {
+        if (replace) {
+            utf8_qrk<replace_error_handler> utf8r;
+            return encode_impl(text, encoding, true, utf8r);
+        }
+        return encode_impl(text, encoding, false, utf8);
+    } catch (std::exception const& e) {
+        throw exception("encode to '" + std::string{ encoding } + "': " + e.what());
+    }
+}
+
+blob_result std_object::decode(std::span<const uint8_t> bytes, string_view encoding, bool replace) const
+{
+    using namespace dataforge;
+    try {
+        if (replace) {
+            utf16_qrk<replace_error_handler> utf16r;
+            utf32_qrk<replace_error_handler> utf32r;
+            return decode_impl(bytes, encoding, true, utf16r, utf32r);
+        }
+        return decode_impl(bytes, encoding, false, utf16, utf32);
+    } catch (std::exception const& e) {
+        throw exception("decode from '" + std::string{ encoding } + "': " + e.what());
+    }
 }
 
 blob_result std_object::regex_object(string_view pattern)

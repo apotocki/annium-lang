@@ -1,0 +1,18 @@
+// encode/decode through ICU (the runtime built with ANNIUM_WITH_ICU): any encoding ICU knows.
+let text = runtime_cast("Привет");
+let cp1251 = text.encode("windows-1251");
+assert_equal(size(cp1251), 6);
+assert_equal(cp1251[0], 207); // П = 0xCF
+assert_equal(cp1251.decode("windows-1251"), "Привет");
+
+let cp866 = text.encode("cp866");
+assert_equal(cp866[0], 143); // П = 0x8F
+assert_equal(cp866.decode("cp866"), "Привет");
+
+assert_equal(text.encode("koi8-r").decode("koi8-r"), "Привет");
+assert_equal(runtime_cast("Grüße").encode("ISO-8859-1").decode("latin1"), "Grüße");
+
+// a character the encoding lacks: '?' with on_error: .replace
+let euro = runtime_cast("1€").encode("ISO-8859-1", on_error: .replace);
+assert_equal(size(euro), 2);
+assert_equal(euro.decode("ISO-8859-1"), "1?");

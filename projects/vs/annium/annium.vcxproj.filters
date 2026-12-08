@@ -444,6 +444,9 @@
     <ClCompile Include="..\..\..\src\annium\library\annium_std.cpp">
       <Filter>annium\library</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\src\annium\library\annium_json.cpp">
+      <Filter>annium\library</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\src\annium\functional\general\qname_implicit_cast_pattern.cpp">
       <Filter>annium\functional\general</Filter>
     </ClCompile>

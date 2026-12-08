@@ -169,6 +169,7 @@
     <ClCompile Include="..\..\..\src\annium\library\annium_library.cpp" />
     <ClCompile Include="..\..\..\src\annium\library\annium_chained_host.cpp" />
     <ClCompile Include="..\..\..\src\annium\library\annium_std.cpp" />
+    <ClCompile Include="..\..\..\src\annium\library\annium_json.cpp" />
     <ClCompile Include="..\..\..\src\annium\semantic\semantic_expression_printer.cpp" />
     <ClCompile Include="..\..\..\src\annium\vm\annium_vm.cpp" />
     <ClCompile Include="..\..\..\src\annium\vm\image.cpp" />

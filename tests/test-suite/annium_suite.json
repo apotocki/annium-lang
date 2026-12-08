@@ -70,6 +70,23 @@
     "output": ""
   },
   {
+    "src": "string_literals.ann",
+    "output": ""
+  },
+  {
+    "src": "encoding.ann",
+    "output": ""
+  },
+  {
+    "src": "encoding_icu.ann",
+    "output": "",
+    "requires": [ "icu" ]
+  },
+  {
+    "src": "json.ann",
+    "output": ""
+  },
+  {
     "src": "arithmetic.ann",
     "output": ""
   },
