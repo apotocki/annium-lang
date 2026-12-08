@@ -173,3 +173,18 @@ assert_equal(typeof(fltvar), f16); // should be true
 assert_equal(fltvar, 100);
 
 assert_equal(__get_frame_stack_height(), 12);
+// tuple patterns: `~tuple()` is only the empty tuple (as is `~tuple`), `~tuple(_)` one field of any
+// name and type, `~tuple(...)` any tuple -- the empty text in `tuple()` is no field (annium.y, subpatterns)
+fn pat_empty(~tuple()) -> string => "E";
+fn pat_empty($t) -> string => "-";
+fn pat_one(~tuple(_)) -> string => "1";
+fn pat_one($t) -> string => "-";
+fn pat_any(~tuple(...)) -> string => "*";
+fn pat_any($t) -> string => "-";
+let pt0 = ();
+let pt1 = (:runtime_cast(1));
+let pt1n = (a: runtime_cast(1));
+let pt2 = (runtime_cast(1), runtime_cast(2));
+assert_equal(pat_empty(pt0) .. pat_empty(pt1) .. pat_empty(pt1n) .. pat_empty(pt2), "E---");
+assert_equal(pat_one(pt0) .. pat_one(pt1) .. pat_one(pt1n) .. pat_one(pt2), "-11-");
+assert_equal(pat_any(pt0) .. pat_any(pt1) .. pat_any(pt1n) .. pat_any(pt2), "****");

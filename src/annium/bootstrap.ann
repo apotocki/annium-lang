@@ -202,18 +202,15 @@ inline fn json::from(runtime string) -> json::value => json::value.String(value:
 // a constant string matches exactly here: through `runtime string` it would tie with `runtime bool`
 // (implicit_cast(~string) ~> bool), one cast each
 inline fn json::from(constexpr string) -> json::value => json::from(runtime_cast($0));
-// the recursion stops on a compile-time count, not on a `~tuple()` pattern: that one matches a
-// one-element tuple too
-inline fn json::__put_fields($b: runtime object, $t, count: consteval 0) -> () {}
-inline fn json::__put_fields($b: runtime object, $t, count: constexpr integer) -> () {
+inline fn json::__put_fields($b: runtime object, ~tuple()) -> () {}
+inline fn json::__put_fields($b: runtime object, $t) -> () {
     let h = head($t);
     __invoke($b, "set", to_string(h.0), json::from(h.1), 2);
-    json::__put_fields($b, tail($t), count: count - 1);
+    json::__put_fields($b, tail($t));
 }
 inline fn json::from(@is_struct) -> json::value {
     let b: object = reinterpret(__json.object());
-    let fields = tuple_of($0);
-    json::__put_fields(b, fields, count: ::size(fields));
+    json::__put_fields(b, tuple_of($0));
     let n: object = reinterpret(__invoke(b, "node", 0));
     return json::value.Object(node: n);
 }

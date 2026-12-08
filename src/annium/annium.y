@@ -948,7 +948,21 @@ constraint-expression:
 /////////////////////////// PATTERNS
 subpatterns:
     OPEN_PARENTHESIS pattern-list[list] CLOSE_PARENTHESIS
-        { $$ = std::move($list); IGNORE_TERM($OPEN_PARENTHESIS); }
+        {
+            $$ = std::move($list); IGNORE_TERM($OPEN_PARENTHESIS);
+            // `name()`: the empty text between the parentheses parses as one unnamed field with an
+            // empty pattern-field-sfx (any name, any value) -- it means no fields at all: `tuple()`
+            // is the empty tuple, not a tuple of one field of any type. An explicit `_` field has
+            // its name's location, the empty one none.
+            if ($$.size() == 1) {
+                syntax_pattern::field const& f = $$.front();
+                placeholder const* pname = std::get_if<placeholder>(&f.name);
+                if (pname && !pname->location && !f.bound_variable && !f.ellipsis && f.value
+                    && f.value->concepts.empty() && std::get_if<placeholder>(&f.value->descriptor)) {
+                    $$.clear();
+                }
+            }
+        }
     ;
 
 pattern-list:

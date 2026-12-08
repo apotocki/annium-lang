@@ -672,3 +672,20 @@ the caller: there it counts as a cast in overload resolution, so `f(runtime_cast
 The lexer took the BOM (EF BB BF) as source text: an error at 1:1. Windows editors and PowerShell 5.1's
 `Set-Content -Encoding utf8` write one. **Fix:** `parse` skips a leading BOM. **Test coverage added:**
 `tests/test-suite/bom.ann`.
+
+## `~tuple()` matched a one-element tuple instead of the empty one
+
+**File:** `src/annium/annium.y` (`subpatterns`)
+
+`tuple()` must be the empty tuple (the equivalent of void), so `~tuple()` must accept only the empty tuple. But a
+`pattern-field` may be an unnamed field with an empty `pattern-field-sfx` (an empty `concept-expression-list-opt`): the
+empty text between the parentheses parsed as one such field — any name, any value — so `~tuple()` meant `~tuple(_)`,
+accepting exactly the one-element tuples and rejecting `()`. (Found when `json::from`'s walk over a struct's fields,
+ending on `~tuple()`, dropped the last field.)
+
+**Fix:** `subpatterns` turns that lone empty field into no fields. It is told apart from an explicit `_` by its name
+placeholder having no location. The empty `pattern-field-sfx` stays: named fields such as `~array(of, size $size)` need
+it.
+
+**Test coverage added:** `tests/test-suite/tuple_operations.ann` (`~tuple()`, `~tuple(_)`, `~tuple(...)` against tuples
+of zero, one and two fields).
