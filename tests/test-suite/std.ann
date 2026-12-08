@@ -52,3 +52,31 @@ assert_equal("   ".trim(" "), "");
 // constexpr fold: no runtime extern call emitted for a fully literal expression.
 let cs: string = "1.2300".trim_end("0");
 assert_equal(cs, "1.23");
+
+// find/contains/replace: plain substrings, byte offsets (the same unit as substring's).
+assert_equal("hello".find("ll"), 2);
+assert_equal("hello".find("x"), -1);
+assert_equal("hello".find("l", 3), 3);
+assert_equal("hello".find("l", 4), -1);
+assert_equal("hello".find("", 5), 5);
+assert_equal("hello".find("", 6), -1);
+assert_equal("Привет".find("в"), 6); // bytes, not code points
+assert_equal(runtime_cast("hello").find(runtime_cast("ll")), 2);
+assert_equal(runtime_cast("hello").find(runtime_cast("x")), -1);
+assert_equal(runtime_cast("abcabc").find(runtime_cast("bc"), runtime_cast(2)), 4);
+
+assert_equal("hello".contains("ell"), true);
+assert_equal("hello".contains("elk"), false);
+assert_equal(runtime_cast("hello").contains(runtime_cast("lo")), true);
+assert_equal(runtime_cast("hello").contains(runtime_cast("ol")), false);
+let has: bool = runtime_cast("a\"b").contains("\"");
+assert_equal(has, true);
+
+assert_equal("a\"b\"".replace("\"", "'"), "a'b'");
+assert_equal("aaa".replace("aa", "b"), "ba"); // non-overlapping, left to right
+assert_equal("abc".replace("", "x"), "abc");
+assert_equal("abc".replace("b", ""), "ac");
+assert_equal("a\\b".replace("\\", "\\\\"), "a\\\\b");
+assert_equal(size("a\\b".replace("\\", "\\\\")), 4);
+assert_equal(runtime_cast("a\"b\"").replace(runtime_cast("\""), runtime_cast("'")), "a'b'");
+assert_equal(runtime_cast("one two two").replace(runtime_cast("two"), runtime_cast("2")), "one 2 2");

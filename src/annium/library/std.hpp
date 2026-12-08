@@ -32,6 +32,9 @@ public:
     string_view substring(string_view target, uint32_t start, int32_t length = -1) const;
     string_view trim_start(string_view target, string_view chars) const;
     string_view trim_end(string_view target, string_view chars) const;
+    int64_t find(string_view target, string_view needle, uint64_t from = 0) const; // byte offset, -1 if absent
+    bool contains(string_view target, string_view needle) const;
+    blob_result replace(string_view target, string_view from, string_view to) const; // all occurrences
 
     // regex
     blob_result regex_object(string_view pattern);

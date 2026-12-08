@@ -27,6 +27,9 @@ void std_object::do_registration(registrar_type& mr)
     mr.register_method<&std_object::substring>("substring"sv);
     mr.register_method<&std_object::trim_start>("trim_start"sv);
     mr.register_method<&std_object::trim_end>("trim_end"sv);
+    mr.register_method<&std_object::find>("find"sv);
+    mr.register_method<&std_object::contains>("contains"sv);
+    mr.register_method<&std_object::replace>("replace"sv);
 }
 
 blob_result std_object::to_integer(string_view str)
@@ -111,6 +114,41 @@ string_view std_object::trim_end(string_view target, string_view chars) const
         --end;
     }
     return target.substr(0, end);
+}
+
+// Byte offset of the first occurrence of `needle` at or after byte offset `from`, -1 when there is
+// none. An empty needle is found at `from` itself (if `from` is within the string, its end included).
+int64_t std_object::find(string_view target, string_view needle, uint64_t from) const
+{
+    if (from > target.size()) return -1;
+    size_t pos = target.find(needle, static_cast<size_t>(from));
+    return pos == string_view::npos ? -1 : static_cast<int64_t>(pos);
+}
+
+bool std_object::contains(string_view target, string_view needle) const
+{
+    return target.find(needle) != string_view::npos;
+}
+
+// Replaces every non-overlapping occurrence of `from` (a plain substring, not a pattern), scanning
+// left to right. An empty `from` leaves the string as it is.
+blob_result std_object::replace(string_view target, string_view from, string_view to) const
+{
+    std::string result;
+    if (from.empty()) {
+        result.assign(target);
+    } else {
+        result.reserve(target.size());
+        size_t pos = 0;
+        for (size_t next; (next = target.find(from, pos)) != string_view::npos; pos = next + from.size()) {
+            result.append(target.substr(pos, next - pos));
+            result.append(to);
+        }
+        result.append(target.substr(pos));
+    }
+    smart_blob r{ string_blob_result(result) };
+    r.allocate();
+    return r.detach();
 }
 
 blob_result std_object::regex_object(string_view pattern)

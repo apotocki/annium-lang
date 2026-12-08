@@ -138,6 +138,16 @@ inline fn trim_end(self: ~ constexpr string, $chars: constexpr string) -> string
 inline fn trim(self: ~ runtime string, $chars: runtime string) -> string => trim_start(self: trim_end(self: self, $chars), $chars);
 inline fn trim(self: ~ constexpr string, $chars: constexpr string) -> string => consteval trim(self: runtime_cast(self), runtime_cast($chars));
 
+// find/contains/replace: plain substrings (no patterns); offsets are byte offsets into the UTF-8
+// text, the same unit as substring's. find gives -1 when the needle is absent; replace replaces
+// every non-overlapping occurrence, left to right.
+inline fn find(self: ~ runtime string, $needle: runtime string, $from: runtime u64 = 0) -> i64 => reinterpret(std.find(self, $needle, $from));
+inline fn find(self: ~ constexpr string, $needle: constexpr string, $from: constexpr u64 = 0) -> i64 => consteval find(self: runtime_cast(self), runtime_cast($needle), runtime_cast($from));
+inline fn contains(self: ~ runtime string, $needle: runtime string) -> bool => reinterpret(std.contains(self, $needle));
+inline fn contains(self: ~ constexpr string, $needle: constexpr string) -> bool => consteval contains(self: runtime_cast(self), runtime_cast($needle));
+inline fn replace(self: ~ runtime string, $from: runtime string, $to: runtime string) -> string => reinterpret(std.replace(self, $from, $to));
+inline fn replace(self: ~ constexpr string, $from: constexpr string, $to: constexpr string) -> string => consteval replace(self: runtime_cast(self), runtime_cast($from), runtime_cast($to));
+
 // UNIONS
 // When only one side is a union, unwrap it and compare its active value against the plain other
 // side. When BOTH sides are unions (e.g. two enum values), the two single-sided overloads below
