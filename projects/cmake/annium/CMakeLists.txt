@@ -6,6 +6,8 @@ include_directories(${ANNIUM_HOME}/src)
 include_directories(${NUMETRON_HOME}/include)
 include_directories(${DATAFORGE_HOME}/include)
 include_directories(${SONIA_HOME})
+# sonia-prime's JSON parser (library/annium_json.cpp)
+include_directories(${SONIA_HOME}/third_party/lexertl14/include)
 
 # Debug/Release specific definitions
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")

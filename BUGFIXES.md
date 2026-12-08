@@ -646,3 +646,29 @@ surrogate is an error) and leaves the iterator advance to `to_utf8`. The lexer's
 unescaper's set: `\" \' \\ \/ \b \f \n \r \t \uXXXX`.
 
 **Test coverage added:** `tests/test-suite/string_literals.ann`.
+
+## `runtime_cast` of a constant whose implicit cast to the expected type folds crashed the compiler
+
+**File:** `src/annium/functional/general/runtime_cast_pattern.cpp`
+
+`let b: bool = runtime_cast("ab");` hit `BOOST_ASSERT(!ser.is_const_result)` in `runtime_cast_pattern::apply`.
+`try_match` asks for its argument as a runtime value *of the expected type*; "ab" reaches `bool` through
+`implicit_cast(~string) ~> bool` (`!empty($0)`), which folds to the constant `true` despite the runtime request, so a
+constant reached `apply`. The same happened inside overload resolution: `f(runtime_cast("ab"))` with `f(runtime bool)`
+among `f`'s overloads (found with `json::from`).
+
+**Fix:** `apply` pushes such a constant as the runtime value (the code was there, commented out). And `try_match`, when
+the argument folded through an implicit cast, takes it instead as a runtime value of its own type and leaves the cast to
+the caller: there it counts as a cast in overload resolution, so `f(runtime_cast("ab"))` with `f(runtime string)` and
+`f(runtime bool)` picks the string overload instead of an ambiguity (the cast inside `runtime_cast` was invisible to it).
+
+**Test coverage added:** `tests/test-suite/casts.ann` (`runtime_cast("ab")` / `runtime_cast("")` as a bool),
+`tests/test-suite/json.ann` (`json::from(runtime_cast(...))`).
+
+## A source file starting with a UTF-8 byte order mark didn't parse
+
+**File:** `src/annium/annium_parser.cpp` (`parser_context::parse`)
+
+The lexer took the BOM (EF BB BF) as source text: an error at 1:1. Windows editors and PowerShell 5.1's
+`Set-Content -Encoding utf8` write one. **Fix:** `parse` skips a leading BOM. **Test coverage added:**
+`tests/test-suite/bom.ann`.

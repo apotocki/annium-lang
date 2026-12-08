@@ -236,6 +236,9 @@ std::expected<span<const statement>, std::string> parser_context::parse(string_v
     arena_ = environment_.acquire_arena();
     SCOPE_EXIT([this]() { environment_.release_arena(std::move(arena_)); });
 
+    // a UTF-8 byte order mark (Windows editors, PowerShell 5.1's Set-Content -Encoding utf8) isn't source text
+    if (code.starts_with("\xEF\xBB\xBF"sv)) code.remove_prefix(3);
+
     auto sc_data = std::make_unique<sonia::lang::lex::scanner_data>();
 
     void* scanner;

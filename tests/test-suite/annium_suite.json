@@ -87,6 +87,10 @@
     "output": ""
   },
   {
+    "src": "bom.ann",
+    "output": ""
+  },
+  {
     "src": "arithmetic.ann",
     "output": ""
   },

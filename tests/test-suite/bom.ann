@@ -1,0 +1,2 @@
+﻿// a source starting with a UTF-8 byte order mark (annium_parser.cpp skips it)
+assert_equal(size("ok"), 2);

@@ -190,3 +190,10 @@ let nf5: f16 = numeric_cast(200);
 assert_equal(nf5, 200);
 let nf6: f64 = numeric_cast(decv); // constexpr decimal source (decv = 511)
 assert_equal(nf6, 511);
+
+// runtime_cast of a constant whose implicit cast to the expected type folds to a constant
+// (!empty("ab")): the constant is pushed as the runtime value (runtime_cast_pattern.cpp)
+let rb: bool = runtime_cast("ab");
+assert_equal(rb, true);
+let rb2: bool = runtime_cast("");
+assert_equal(rb2, false);

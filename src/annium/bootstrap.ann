@@ -168,6 +168,68 @@ inline fn json::escape(runtime string) -> string => reinterpret(__json.escape($0
 inline fn json::escape(constexpr string) -> string => consteval json::escape(runtime_cast($0));
 inline fn json::quote(runtime string) -> string => reinterpret(__json.quote($0));
 inline fn json::quote(constexpr string) -> string => consteval json::quote(runtime_cast($0));
+// json::parse(text): the document (an array or an object; else an error) as a native node object.
+// json::get(node, key) gives a member - by a string key of an object, by an integer index of an
+// array - as a json::value: the native side returns a json::value itself, so the reinterpret of
+// its `any` is exact; narrow it with `match`. Null stands for a JSON null and for a missing member
+// (json::has tells them apart); an Array or Object member holds another node. json::size(node) is
+// the number of elements or members, json::keys(node) an object's member names (sorted: the parser
+// keeps them so), json::type(node) "array" or "object", json::stringify(node) its JSON text. (The
+// bodies call __invoke with the argument count spelled out: an unqualified `size` here would be
+// json::size.)
+enum json::value { Null, Bool(value: bool), Number(value: decimal), String(value: string), Array(node: object), Object(node: object) }
+inline fn json::parse(runtime string) -> object => reinterpret(__json.parse($0));
+inline fn json::get(runtime object, $key: runtime) -> json::value => reinterpret(__invoke($0, "get", $key, 1));
+inline fn json::has(runtime object, $key: runtime string) -> bool => reinterpret(__invoke($0, "has", $key, 1));
+inline fn json::size(runtime object) -> u64 => reinterpret(__invoke($0, "size", 0));
+inline fn json::keys(runtime object) -> [string] => reinterpret(__invoke($0, "keys", 0));
+inline fn json::type(runtime object) -> string => reinterpret(__invoke($0, "type", 0));
+inline fn json::stringify(runtime object) -> string => reinterpret(__invoke($0, "stringify", 0));
+
+// json::from(x): an annium value as a json::value - a bool, a number (as decimal), a string, a
+// json::value itself, an array (its elements' json::from, in an Array) or a struct (an Object of
+// its named fields' json::from, by the fields' names: names exist at compile time only, so the
+// fields are walked here, head/tail over tuple_of(x); a positional field isn't supported). The
+// JSON itself is built and written natively (__json's object/array builders, stringify).
+// json::stringify(x) of a json::value, a struct or an array is its JSON text.
+inline fn json::from($v: json::value) -> json::value => $v;
+inline fn json::from(runtime bool) -> json::value => json::value.Bool(value: $0);
+inline fn json::from(@numeric) -> json::value {
+    let d: decimal = numeric_cast($0);
+    return json::value.Number(value: d);
+}
+inline fn json::from(runtime string) -> json::value => json::value.String(value: $0);
+// a constant string matches exactly here: through `runtime string` it would tie with `runtime bool`
+// (implicit_cast(~string) ~> bool), one cast each
+inline fn json::from(constexpr string) -> json::value => json::from(runtime_cast($0));
+// the recursion stops on a compile-time count, not on a `~tuple()` pattern: that one matches a
+// one-element tuple too
+inline fn json::__put_fields($b: runtime object, $t, count: consteval 0) -> () {}
+inline fn json::__put_fields($b: runtime object, $t, count: constexpr integer) -> () {
+    let h = head($t);
+    __invoke($b, "set", to_string(h.0), json::from(h.1), 2);
+    json::__put_fields($b, tail($t), count: count - 1);
+}
+inline fn json::from(@is_struct) -> json::value {
+    let b: object = reinterpret(__json.object());
+    let fields = tuple_of($0);
+    json::__put_fields(b, fields, count: ::size(fields));
+    let n: object = reinterpret(__invoke(b, "node", 0));
+    return json::value.Object(node: n);
+}
+inline fn json::from(~array(...)) -> json::value {
+    let b: object = reinterpret(__json.array());
+    let i = runtime_cast(0);
+    while i < ::size($0) {
+        __invoke(b, "push", json::from($0[i]), 1);
+        i = i + 1;
+    }
+    let n: object = reinterpret(__invoke(b, "node", 0));
+    return json::value.Array(node: n);
+}
+inline fn json::stringify($v: json::value) -> string => reinterpret(__json.stringify($v));
+inline fn json::stringify(@is_struct) -> string => json::stringify(json::from($0));
+inline fn json::stringify(~array(...)) -> string => json::stringify(json::from($0));
 
 // UNIONS
 // When only one side is a union, unwrap it and compare its active value against the plain other

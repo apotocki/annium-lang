@@ -18,3 +18,89 @@ assert_equal(json::escape(runtime_cast("\u0001\n")), "\\u0001\\n");
 // a constant argument folds: no runtime call
 let cs: string = json::quote("a\"b");
 assert_equal(cs, "\"a\\\"b\"");
+
+// json::parse: a native node, read by a key (a string for a member, an integer for an element)
+let doc = json::parse(runtime_cast("{\"name\":\"ZX \\\"t\\\"\", \"n\": 42, \"f\": 1.5, \"neg\": -7, \"ok\": true, \"items\": [1, 2, {\"k\": \"v\"}], \"nil\": null, \"u\": \"\\u00e9\"}"));
+assert_equal(json::type(doc), "object");
+assert_equal(json::size(doc), 8);
+
+// json::get gives a json::value; `match` narrows it
+fn kind_of($v: json::value) -> string =>
+    match $v {
+        Null => "null",
+        Bool => "bool",
+        Number => "number",
+        String => "string",
+        Array => "array",
+        Object => "object"
+    };
+fn str_of($v: json::value) -> string => match $v { String(value $s) => $s, _ => "<not a string>" };
+fn num_of($v: json::value) -> decimal => match $v { Number(value $n) => $n, _ => -1 };
+fn bool_of($v: json::value) -> bool => match $v { Bool(value $b) => $b, _ => false };
+fn node_of($v: json::value) -> object => match $v { Array(node $a) => $a, Object(node $o) => $o, _ => json::parse("[]") };
+
+assert_equal(str_of(json::get(doc, "name")), "ZX \"t\"");
+assert_equal(str_of(json::get(doc, "u")), "é");
+assert_equal(num_of(json::get(doc, "n")), 42);
+assert_equal(num_of(json::get(doc, "neg")), -7);
+assert_equal(num_of(json::get(doc, "f")), 1.5);
+assert_equal(bool_of(json::get(doc, "ok")), true);
+assert_equal(kind_of(json::get(doc, "nil")), "null");
+assert_equal(kind_of(json::get(doc, "missing")), "null"); // a missing member is Null too
+assert_equal(kind_of(json::get(doc, "items")), "array");
+assert_equal(str_of(json::get(doc, "n")), "<not a string>");
+assert_equal(json::has(doc, "nil"), true);
+assert_equal(json::has(doc, "missing"), false);
+let flag: bool = json::has(doc, "ok");
+assert_equal(flag, true);
+
+let items = node_of(json::get(doc, "items"));
+assert_equal(json::type(items), "array");
+assert_equal(json::size(items), 3);
+assert_equal(num_of(json::get(items, 0)), 1);
+assert_equal(num_of(json::get(items, runtime_cast(1))), 2);
+assert_equal(kind_of(json::get(items, 3)), "null"); // past the end
+let third = node_of(json::get(items, 2));
+assert_equal(json::type(third), "object");
+assert_equal(str_of(json::get(third, "k")), "v");
+
+let ks = json::keys(doc); // member names, sorted
+assert_equal(size(ks), 8);
+assert_equal(ks[0], "f");
+assert_equal(ks[7], "u");
+
+// stringify: compact, strings escaped, members sorted by name
+assert_equal(json::stringify(items), "[1,2,{\"k\":\"v\"}]");
+assert_equal(json::stringify(json::parse("{\"b\": [true, false, null], \"a\": \"x\\ny\"}")), "{\"a\":\"x\\ny\",\"b\":[true,false,null]}");
+assert_equal(json::stringify(json::parse("[]")), "[]");
+assert_equal(json::size(json::parse("{}")), 0);
+
+// json::from / json::stringify of annium values: scalars, arrays, structs (by their field names)
+assert_equal(json::stringify(json::from(true)), "true");
+assert_equal(json::stringify(json::from(runtime_cast(false))), "false");
+assert_equal(json::stringify(json::from(42)), "42");
+assert_equal(json::stringify(json::from(runtime_cast(1.5))), "1.5");
+assert_equal(json::stringify(json::from("a\"b")), "\"a\\\"b\"");
+assert_equal(json::stringify(json::from(runtime_cast("x\ny"))), "\"x\\ny\"");
+assert_equal(json::stringify(json::value.Null), "null");
+
+struct Point => (x: integer, y: integer, label: string);
+let p: Point = init(x: runtime_cast(1), y: runtime_cast(-2), label: runtime_cast("a\"b"));
+assert_equal(json::stringify(p), "{\"label\":\"a\\\"b\",\"x\":1,\"y\":-2}");
+assert_equal(json::stringify([runtime_cast(1), runtime_cast(2), runtime_cast(3)]), "[1,2,3]");
+
+struct Tape => (name: string, ok: bool, points: [Point]);
+let tape: Tape = init(name: "zx", ok: runtime_cast(true), points: [p, p]); // name: a constant field
+let text = json::stringify(tape);
+assert_equal(text, "{\"name\":\"zx\",\"ok\":true,\"points\":[{\"label\":\"a\\\"b\",\"x\":1,\"y\":-2},{\"label\":\"a\\\"b\",\"x\":1,\"y\":-2}]}");
+
+// round trip: the text parses back
+let back = json::parse(text);
+assert_equal(str_of(json::get(back, "name")), "zx");
+let back_points = node_of(json::get(back, "points"));
+assert_equal(json::size(back_points), 2);
+assert_equal(str_of(json::get(node_of(json::get(back_points, 1)), "label")), "a\"b");
+
+// a json::value passes through json::from, a parsed node goes back into JSON as it is
+assert_equal(json::stringify(json::from(json::get(back, "ok"))), "true");
+assert_equal(json::stringify(json::get(back, "points")), json::stringify(back_points));
