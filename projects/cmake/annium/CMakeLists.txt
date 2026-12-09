@@ -17,9 +17,12 @@ endif()
 set (LIBRARY_NAME annium)
 set (ANNIUM_SRC ${ANNIUM_HOME}/src)
 
-# Generate bootstrap_code.generated.hpp from bootstrap.ann
+# annium_bootstrap.generated.hpp, generated from bootstrap.ann in the build directory (like the parser below) and never
+# committed; annium.cpp includes it
 set(BOOTSTRAP_ANN ${ANNIUM_SRC}/annium/bootstrap.ann)
-set(BOOTSTRAP_HPP ${ANNIUM_SRC}/annium/bootstrap_code.generated.hpp)
+set(ANNIUM_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+set(BOOTSTRAP_HPP ${ANNIUM_GENERATED_DIR}/annium_bootstrap.generated.hpp)
+file(MAKE_DIRECTORY ${ANNIUM_GENERATED_DIR})
 
 add_custom_command(
     OUTPUT ${BOOTSTRAP_HPP}
@@ -27,8 +30,9 @@ add_custom_command(
         -DINPUT_FILE=${BOOTSTRAP_ANN}
         -DOUTPUT_FILE=${BOOTSTRAP_HPP}
         -P ${ANNIUM_HOME}/projects/cmake/annium/generate_bootstrap.cmake
-    DEPENDS ${BOOTSTRAP_ANN}
-    COMMENT "Generating bootstrap_code.generated.hpp from bootstrap.ann"
+    DEPENDS ${BOOTSTRAP_ANN} ${ANNIUM_HOME}/projects/cmake/annium/generate_bootstrap.cmake
+    COMMENT "Generating annium_bootstrap.generated.hpp from bootstrap.ann"
+    VERBATIM
 )
 
 # The parser, generated in the build directory and never committed: annium.tab.cpp, annium.tab.hpp and location.hh by
@@ -221,6 +225,7 @@ set (LIBRARY_SOURCES
 
 add_library(${LIBRARY_NAME} STATIC ${LIBRARY_SOURCES})
 target_sources(${LIBRARY_NAME} PRIVATE ${BOOTSTRAP_HPP})
+set_source_files_properties(${ANNIUM_SRC}/annium/annium.cpp PROPERTIES INCLUDE_DIRECTORIES ${ANNIUM_GENERATED_DIR})
 
 # The numetron headers must see the configuration the numetron library was built with
 # (NUMETRON_COMPILED, NUMETRON_BACKEND_ASM), which the `numetron` target exports.

@@ -878,7 +878,7 @@
     <ClInclude Include="..\..\..\src\annium\library\std.hpp">
       <Filter>annium\library</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\src\annium\bootstrap_code.generated.hpp">
+    <ClInclude Include="$(AnniumGeneratedDir)annium_bootstrap.generated.hpp">
       <Filter>annium</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\src\annium\functional\general\qname_implicit_cast_pattern.hpp">

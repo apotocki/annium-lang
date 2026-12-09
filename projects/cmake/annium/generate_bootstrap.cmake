@@ -1,5 +1,5 @@
 # generate_bootstrap.cmake
-# Called by add_custom_command to generate bootstrap_code.generated.hpp from bootstrap.ann.
+# Called by add_custom_command to generate annium_bootstrap.generated.hpp from bootstrap.ann.
 # Usage: cmake -DINPUT_FILE=<path> -DOUTPUT_FILE=<path> -P generate_bootstrap.cmake
 
 file(READ "${INPUT_FILE}" CONTENT)

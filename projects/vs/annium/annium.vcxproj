@@ -29,7 +29,9 @@
     <ClCompile Include="..\..\..\src\annium\entities\fixed_array\fixed_array_head_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\entities\fixed_array\fixed_array_make_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\entities\fixed_array\fixed_array_tail_pattern.cpp" />
-    <ClCompile Include="..\..\..\src\annium\annium.cpp" />
+    <ClCompile Include="..\..\..\src\annium\annium.cpp">
+      <AdditionalIncludeDirectories>$(AnniumGeneratedDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <!-- the parser, generated into AnniumParserDir by the CustomBuild of annium.y and annium.l: it includes parser.hpp and
          the other headers of src/annium -->
     <ClCompile Include="$(AnniumParserDir)annium.tab.cpp">
@@ -182,12 +184,14 @@
     <ClInclude Include="..\..\..\src\annium\ast\arena.hpp" />
     <ClInclude Include="..\..\..\src\annium\ast\ast_resource.hpp" />
     <ClInclude Include="..\..\..\src\annium\ast\base_expression_visitor.ipp" />
+    <!-- generated into AnniumGeneratedDir (like the parser), never committed; annium.cpp includes it -->
     <CustomBuild Include="..\..\..\src\annium\bootstrap.ann">
-      <Command>powershell -NoProfile -NonInteractive -File "..\..\..\src\annium\generate_bootstrap.ps1"</Command>
-      <Outputs>..\..\..\src\annium\bootstrap_code.generated.hpp</Outputs>
-      <Message>Generating bootstrap_code.generated.hpp from bootstrap.ann</Message>
+      <Command>powershell -NoProfile -NonInteractive -File "..\..\..\src\annium\generate_bootstrap.ps1" -OutputFile "$(AnniumGeneratedDir)annium_bootstrap.generated.hpp"</Command>
+      <AdditionalInputs>..\..\..\src\annium\generate_bootstrap.ps1</AdditionalInputs>
+      <Outputs>$(AnniumGeneratedDir)annium_bootstrap.generated.hpp</Outputs>
+      <Message>Generating annium_bootstrap.generated.hpp from bootstrap.ann</Message>
     </CustomBuild>
-    <ClInclude Include="..\..\..\src\annium\bootstrap_code.generated.hpp" />
+    <ClInclude Include="$(AnniumGeneratedDir)annium_bootstrap.generated.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\array\array_from_iterator_make_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\array\array_implicit_cast_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\callables\to_callable_implicit_cast_pattern.hpp" />
@@ -425,6 +429,8 @@ cd /d "$(AnniumParserDir)"
   <PropertyGroup>
     <!-- where the CustomBuild of annium.y and annium.l writes the parser, and the grammar with forward slashes -->
     <AnniumParserDir>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntDir)parser\'))))</AnniumParserDir>
+    <!-- where the CustomBuild of bootstrap.ann writes annium_bootstrap.generated.hpp -->
+    <AnniumGeneratedDir>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntDir)generated\'))))</AnniumGeneratedDir>
     <AnniumGrammarDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..\src\annium').Replace('\', '/'))</AnniumGrammarDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">

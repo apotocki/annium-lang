@@ -742,3 +742,20 @@ and not a string): to it a string is one value, left alone like any other non-ar
 
 **Test coverage:** none automated — the suite (`tests/annium_test.cpp`) compares a program's output and has no way to
 expect a runtime error; checked by hand (`__array_size` on strings of 1, 32 and 42 bytes: an error each, no termination).
+
+## A changed `bootstrap.ann` reached the CMake + Ninja + MSVC build one build late
+
+**Files:** `projects/cmake/annium/CMakeLists.txt`, `projects/vs/annium/annium.vcxproj`, `src/annium/generate_bootstrap.ps1`
+
+Both builds wrote the generated header (then `bootstrap_code.generated.hpp`) into `src/annium/`, outside the build
+directory. With Ninja and MSVC the header had two ninja nodes: CMake names the custom command's output by its absolute
+path, while the `/showIncludes` dependency of `annium.cpp.obj` is stored relative to the build directory. The objects
+got only an order-only edge from `target_sources`, so the run that regenerated the header did not recompile
+`annium.cpp`: the built `annium-compile` embedded the previous bootstrap until the next build. Besides, the MSBuild and
+CMake builds of one working tree wrote the same file.
+
+**Fix:** the header, now `annium_bootstrap.generated.hpp`, is generated into the build directory like the parser:
+`<binary dir>/generated/` in CMake, `$(IntDir)generated\` (`AnniumGeneratedDir`) in `annium.vcxproj`, with that directory
+on `annium.cpp`'s include path. Inside the build directory both names of the node agree. The new name keeps a stale
+`src/annium/bootstrap_code.generated.hpp` of an older working tree (git-ignored, so never removed by git) from shadowing
+the generated header, since `#include "..."` searches the includer's directory first.

@@ -230,7 +230,7 @@ namespace annium::detail {
 
 using namespace annium;
 
-#include "bootstrap_code.generated.hpp"
+#include "annium_bootstrap.generated.hpp"
 
 annium_impl::annium_impl()
 {
