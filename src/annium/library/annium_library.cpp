@@ -19,6 +19,21 @@
 
 namespace annium {
 
+// The types blob_type_selector passes for an array that can be an element type: packed scalars
+// and blob_result (a tuple's/array's boxed elements). For a string, an error or an object -- blobs
+// with blob_type's "is array" bit too -- it passes the type of the whole value (std::string_view,
+// sonia::invocation::object), not of an element, so an array builtin must reject those rather than
+// read the blob's bytes as elements of that type.
+template <typename T>
+constexpr bool is_array_element_v = std::is_integral_v<T> || std::is_floating_point_v<T> ||
+    std::is_same_v<T, numetron::float16> || std::is_same_v<T, blob_result>;
+
+// A string is a single value to __unfold, like any other non-array.
+static bool is_value_array(blob_result const& b) noexcept
+{
+    return is_array(b) && !contains_string(b);
+}
+
 void annium_error(vm::context& ctx)
 {
     std::string err = ctx.stack_back().as<std::string>();
@@ -457,7 +472,7 @@ void annium_arrayify(vm::context& ctx)
 void annium_unfold(vm::context& ctx)
 {
     auto& arg = ctx.stack_back();
-    if (!is_array(arg.as<blob_result>())) {
+    if (!is_value_array(arg.as<blob_result>())) {
         // considering not an array as the array with one element => do nothing and return
         return;
         //throw exception("expected array, got %1%"_fmt % arg.as<blob_result>());
@@ -500,8 +515,8 @@ void annium_array_size(vm::context& ctx)
     }
     size_t sz = blob_type_selector(arr, [](auto ident, blob_result b) -> size_t {
         using type = typename decltype(ident)::type;
-        if constexpr (std::is_same_v<type, std::nullptr_t> || std::is_void_v<type>) {
-            THROW_INTERNAL_ERROR("unexpected array element type");
+        if constexpr (!is_array_element_v<type>) {
+            throw exception("expected array, got %1%"_fmt % b);
         } else {
             using fstype = std::conditional_t<std::is_same_v<type, bool>, uint8_t, type>;
             return array_size_of<fstype>(b);
@@ -533,8 +548,8 @@ void annium_array_at(vm::context& ctx)
     smart_blob result;
     blob_type_selector(arr, [idx, &result](auto ident, blob_result b) {
         using type = typename decltype(ident)::type;
-        if constexpr (std::is_same_v<type, std::nullptr_t> || std::is_void_v<type> || std::is_same_v<type, sonia::invocation::object>) {
-            THROW_INTERNAL_ERROR("unexpected array element type");
+        if constexpr (!is_array_element_v<type>) {
+            throw exception("expected array, got %1%"_fmt % b);
         } else {
             using fstype = std::conditional_t<std::is_same_v<type, bool>, uint8_t, type>;
             size_t sz = array_size_of<fstype>(b);
@@ -561,8 +576,8 @@ void annium_array_set_at(vm::context& ctx)
     }
     blob_type_selector(arr, [idx, &value](auto ident, blob_result b) {
         using type = typename decltype(ident)::type;
-        if constexpr (std::is_same_v<type, std::nullptr_t> || std::is_void_v<type>) {
-            THROW_INTERNAL_ERROR("unexpected array element type");
+        if constexpr (!is_array_element_v<type>) {
+            throw exception("expected array, got %1%"_fmt % b);
         } else {
             using fstype = std::conditional_t<std::is_same_v<type, bool>, uint8_t, type>;
             size_t sz = array_size_of<fstype>(b);
@@ -690,8 +705,8 @@ void annium_ref_at(vm::context& ctx)
     }
     smart_blob result = blob_type_selector(*arr, [idx](auto ident, blob_result const& b) -> blob_result {
         using type = typename decltype(ident)::type;
-        if constexpr (std::is_same_v<type, std::nullptr_t> || std::is_void_v<type> || std::is_same_v<type, sonia::invocation::object>) {
-            THROW_INTERNAL_ERROR("unexpected array element type");
+        if constexpr (!is_array_element_v<type>) {
+            throw exception("expected array, got %1%"_fmt % b);
         } else {
             using fstype = std::conditional_t<std::is_same_v<type, bool>, uint8_t, type>;
             size_t sz = array_size_of<fstype>(b);

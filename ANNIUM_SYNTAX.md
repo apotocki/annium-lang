@@ -163,3 +163,46 @@ Names like `__to_integer`, `__print`, `__get_frame_stack_height`, `__to_i8` are 
 A named parameter can require the caller's argument to equal one specific compile-time value (not just any value of some type), via `name: consteval expr` in a `parameter-decl` (`pattern-mod`'s `CONSTEVAL syntax-expression` alternative, `annium.y`, next to the `TILDA`-prefixed pattern-mod alternatives). This is how `bootstrap.ann`'s `::get` overloads dispatch on the property being looked up — `::get(self: typename f32, property: consteval .pi) -> f32 => ...` only matches a call whose `property` argument is exactly the identifier `.pi`, so `f32.pi`/`f32.min`/`f32.max`/etc each resolve to their own overload. The matcher (`parameter_matcher.cpp`) additionally rejects a `typename` argument here with a dedicated error, distinguishing it from a plain type/pattern constraint.
 
 Unlike the other `pattern-mod` modifiers (`~ constexpr`, `~ runtime`, `~ typename`, bare `~`), `consteval` here takes **no** leading `~` — `COLON CONSTEVAL ...` doesn't collide with any other `parameter-decl`/`constraint-expression` alternative, so the tilde would be pure noise (the same reasoning that already gives bare `typename` its own tilde-less alternative, `annium.y:1003-1004`, alongside `~ typename`). There used to be a second, shorter-looking way to write this — `name => value` — but it duplicated this exact mechanism through a different code path (a plain `constexpr_value` equality check instead of the full pattern matcher, so it silently skipped the typename rejection above) and saw exactly one real use in the whole codebase; it was removed in favor of `consteval` being the single spelling.
+
+## Iterators for `make_array(from_iterator:)`, and `filter`
+
+`make_array(from_iterator: it)` (`entities/array/array_from_iterator_make_pattern.cpp`) builds an array of unknown size from any value `it` for which `has_next(it)` and `next(it)` resolve: it calls `has_next` until it is false and `next` after each true. The element type is `next`'s result type; the result is `[T]` (no size), also when no element is produced. An iterator is an ordinary struct plus those two overloads, taking it as `~T` in an `inline fn`. A field assigned there (`$0.index = ...`) is seen by the next call — in `has_next` as well as in `next` — only because the struct's fields live in a shared buffer: `$0` is a copy of the caller's value, not the caller's variable (`IMPLEMENTATION_NOTES.md`, "Copying vs. sharing a value"). So, until the language has an explicit reference for this (`FUTURE_WORK.md`, "Value vs. reference semantics"):
+
+- **Give the iterator an `integer` index and the array it walks** (or another iterator), as below. A struct whose runtime fields fit in 14 bytes — a lone `index`, two `i32`s — is copied instead of shared, its `index` never advances, and `make_array` loops forever.
+- **`make_array(from_iterator: it)` uses up `it`**: it advances that variable too, and a second `make_array` over it gives an empty array. Build the iterator in the call (`new T(...)`, `make_filter_iterator(...)`), or a fresh one per use.
+- **Don't rely on `let b = a` making a copy or an alias** of a struct or array you then modify: today it depends on the value's size. Modify a value through one name only. `has_next` may run a loop to skip elements (it is the place a filter moves to the next kept element), and should declare `-> bool`.
+
+```
+struct group_filter => (names: [string], index: integer = 0);
+
+inline fn has_next(~group_filter) -> bool {
+    while $0.index < size($0.names) {
+        if keep($0.names, $0.index) { return true; }
+        $0.index = $0.index + 1;
+    }
+    return false;
+}
+
+inline fn next(~group_filter) -> string {
+    let i = $0.index;
+    $0.index = i + 1;
+    return $0.names[i];
+}
+
+fn shown($names: [string]) -> [string] => make_array(from_iterator: new group_filter(names: $names));
+```
+
+The iterator is built with `new T(fields...)` in an expression, or `let it: T = init(fields...);` (a field with a default may be left out). Two things to keep in mind when writing one:
+
+- `a && b` is a call of `bootstrap.ann`'s `__and(a, b)`, whose arguments are both evaluated: it does **not** short-circuit. A bounds check guarding an index (`i < size(a) && a[i] == x`) must be a separate `if` (or the loop condition, as above), not the left operand of `&&`.
+- A function called with a constant argument is specialized for it: with `fn keep($a: [string], $i: integer)`, `keep(a, 0)` makes `$i` the constant `0`, and `let j = $i + 1; ... j = j + 1;` fails (`j` is a constant, not an lvalue). Declare such a parameter `$i: runtime integer`.
+
+`bootstrap.ann` has the filter over an array ready-made — `filter(array, predicate: f)` keeps the elements `f(x)` is true for, `filter(array, index_predicate: f)` the ones `f(array, index)` is true for (the predicate can look at the elements around the index):
+
+```
+let evens = filter(nums, predicate: fn($x: integer) -> bool => $x % 2 == 0);
+let shown = filter(names, index_predicate: keep);                  // keep($names, $i: runtime integer) -> bool
+let rest  = filter(names, predicate: fn[banned]($n: string) -> bool => $n != banned);
+```
+
+`f` is a function name or a lambda without captures (a compile-time `__qname`) or a capturing lambda (a runtime functor). The iterators behind them, `make_filter_iterator(from_array: a, predicate: f)` and `make_filter_iterator(from_array: a, index_predicate: f)`, combine with `make_transform_iterator` like any other. See `tests/test-suite/filter_iterator.ann`.

@@ -117,3 +117,24 @@ assert_equal(ca5[runtime_cast(2)], "text");
 // included alongside it for symmetry.
 let ca4 = [runtime_cast(7), runtime_cast(8), runtime_cast(9)];
 assert_equal(ca4[runtime_cast(1)], 8);
+
+// A one-element runtime fixed-size array is its bare element at runtime; converting it to an
+// unsized array has to wrap it (array_implicit_cast_pattern), with or without an element cast,
+// and converting it to a one-element fixed-size array of another element type must not.
+let one_int = [runtime_cast(1),];
+let one_unsized: [integer] = one_int;
+assert_equal(size(one_unsized), 1);
+assert_equal(one_unsized[0], 1);
+let one_dec: [decimal] = one_int;
+assert_equal(size(one_dec), 1);
+assert_equal(one_dec[0], 1);
+let one_dec_fixed: decimal[1] = one_int;
+assert_equal(one_dec_fixed[0], 1);
+let one_str: [string] = [runtime_cast("x"),];
+assert_equal(size(one_str), 1);
+assert_equal(one_str[0], "x");
+let one_str2: [string] = runtime_cast(["y",]);
+assert_equal(size(one_str2), 1);
+assert_equal(one_str2[0], "y");
+fn count_strings(names: [string]) -> integer => size(names);
+assert_equal(count_strings(names: [runtime_cast("z"),]), 1);

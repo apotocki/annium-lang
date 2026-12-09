@@ -359,6 +359,68 @@ inline fn make_transform_iterator(from_iterator: runtime, functor: constexpr) ->
 inline fn has_next(~transform_iterator(...)) => has_next($0.iterator);
 inline fn next(~transform_iterator(...)) => ($0.functor)(next($0.iterator));
 
+// FILTER ITERATORS (over an array)
+// The elements of an array a predicate keeps, for make_array(from_iterator:). has_next moves the
+// index to the next kept element, next returns it; nothing is buffered. filter_iterator's predicate
+// takes an element; index_filter_iterator's takes the array and an index, so it can decide by the
+// elements around that index. `&&` evaluates both operands, so the bounds check is the loop's own.
+struct filter_iterator(array: typename, predicate: typename) =>
+	(index: integer = 0, array: array, predicate: predicate);
+struct filter_iterator(array: typename, predicate: constexpr __qname) =>
+	(index: integer = 0, array: array, predicate => predicate);
+struct index_filter_iterator(array: typename, predicate: typename) =>
+	(index: integer = 0, array: array, predicate: predicate);
+struct index_filter_iterator(array: typename, predicate: constexpr __qname) =>
+	(index: integer = 0, array: array, predicate => predicate);
+
+inline fn make_filter_iterator(from_array: ~ runtime $AT, predicate: ~ runtime $FT) ->
+	filter_iterator(array: $AT, predicate: $FT)
+	=> init(array: from_array, predicate: predicate);
+inline fn make_filter_iterator(from_array: runtime, predicate: constexpr) ->
+	filter_iterator(array: typeof(from_array), predicate: predicate)
+	=> init(array: from_array);
+inline fn make_filter_iterator(from_array: ~ runtime $AT, index_predicate: ~ runtime $FT) ->
+	index_filter_iterator(array: $AT, predicate: $FT)
+	=> init(array: from_array, predicate: index_predicate);
+inline fn make_filter_iterator(from_array: runtime, index_predicate: constexpr) ->
+	index_filter_iterator(array: typeof(from_array), predicate: index_predicate)
+	=> init(array: from_array);
+
+inline fn has_next(~filter_iterator(...)) -> bool {
+	while $0.index != size($0.array) {
+		if ($0.predicate)($0.array[$0.index]) { return true; }
+		$0.index = $0.index + 1;
+	}
+	return false;
+}
+inline fn has_next(~index_filter_iterator(...)) -> bool {
+	while $0.index != size($0.array) {
+		if ($0.predicate)($0.array, $0.index) { return true; }
+		$0.index = $0.index + 1;
+	}
+	return false;
+}
+inline fn next(~filter_iterator(...)) {
+	let index = $0.index;
+	$0.index = index + 1;
+	return $0.array[index];
+}
+inline fn next(~index_filter_iterator(...)) {
+	let index = $0.index;
+	$0.index = index + 1;
+	return $0.array[index];
+}
+
+// filter(array, predicate: f) / filter(array, index_predicate: f): a new array of the kept elements
+inline fn filter($array: runtime, predicate: runtime) =>
+	make_array(from_iterator: make_filter_iterator(from_array: $array, predicate: predicate));
+inline fn filter($array: runtime, predicate: constexpr) =>
+	make_array(from_iterator: make_filter_iterator(from_array: $array, predicate: predicate));
+inline fn filter($array: runtime, index_predicate: runtime) =>
+	make_array(from_iterator: make_filter_iterator(from_array: $array, index_predicate: index_predicate));
+inline fn filter($array: runtime, index_predicate: constexpr) =>
+	make_array(from_iterator: make_filter_iterator(from_array: $array, index_predicate: index_predicate));
+
 // UTILITY
 inline fn print(string ...) => __print($0 ..., size($0));
 

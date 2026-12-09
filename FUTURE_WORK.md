@@ -193,3 +193,25 @@ A tuple-element reference (`ref(of: E)` from `t.0`, see `RESOLVED.md`'s `ref(T)`
 
 **Why deferred:** auditing every builtin pattern kind's error-construction sites is a much larger, separate task from the immediate bug fix that motivated it, and doing it opportunistically risks silently leaving some pattern kind's multi-candidate errors undisambiguated (all pointing at the same call-site line with no way to tell overloads apart) if the audit is incomplete.
 
+
+## Value vs. reference semantics: make copying a property of the type, not of the blob layout
+
+**Problem:** whether `let b = a; b.x = 1;` changes `a`, and whether a function writing `$0.x` changes the caller's variable, depends on whether the value fits inline in its `blob_result` — see `IMPLEMENTATION_NOTES.md`'s "Copying vs. sharing a value". The language's types don't express it, and a script can't predict it: the same struct type is shared or copied depending on how many runtime fields it has and of which types, and an iterator struct with a lone `index` field makes `make_array(from_iterator:)` loop forever.
+
+**Proposed direction (not decided, discussed with the user 2026-12-09):** value semantics with copy-on-write, and an explicit reference for mutation — the model Swift uses, which fits the existing refcounted buffers:
+
+- `let b = a`, argument passing, and storing into a field always mean a copy. For a shared buffer that stays a refcount increment; the copy is made at the first write.
+- Every write into a composite's buffer (`__array_set_at`, the struct/tuple field write behind `ref(lhs)` + `set`, any native pattern writing into a buffer) first makes the buffer unique: refcount > 1 → copy, then write.
+- Mutating a caller's value is explicit: the parameter is a reference (`ref(T)` / `~ reference(...)`, like Swift's `inout`). `bootstrap.ann`'s iterators' `has_next`/`next`, which rely on the shared buffer today, must take their iterator that way before copy-on-write lands, or they stop advancing.
+- `ref(T)` becomes the only type with identity. Taking a reference into a composite's buffer (`ref(a[0])`, `ref(p.x)`) is a write intent, so it makes the buffer unique first; a copy of `a` made while that reference is alive must not share its buffer (pin the buffer as unique while referenced, or forbid it — the aliasing category `REF_LIFETIME_SPEC.md` leaves out).
+- Generic `clone` is then unnecessary (assignment copies); today `clone` exists only for `string`.
+
+**First steps when picked up:** list every path that writes into a buffer in place (VM opcodes, `smart_blob::operator=`'s write-through, native patterns, `library/` functions); decide the reference-parameter spelling for mutating functions; convert `bootstrap.ann`'s iterators and `make_array(from_iterator:)` to it; then add the uniqueness check. Image compatibility: the check lives in the runtime, but converting parameters to references changes generated code, so `.annc` images must be rebuilt (bump `bytecode_version` if the opcode contract changes).
+
+**Why deferred:** a language-wide semantic change; the apps embedding Annium need the current behavior stable for now. Until then, `ANNIUM_SYNTAX.md`'s iterator section tells script authors how to stay on the safe side.
+
+## `&&` / `||` evaluate both operands
+
+**Problem:** `a && b` / `a || b` are calls of `bootstrap.ann`'s `inline fn __and($LHS, $RHS)` / `__or`, whose arguments are evaluated before the call: no short-circuit. `i < size(a) && a[i] == x` indexes past the end when `i == size(a)` (`index out of range`). The native short-circuit lowering, `base_expression_visitor::do_logic_and`, is written but disabled (`#if 0`); the operators dispatch to `builtin_qnid::logical_and`/`logical_or` instead. They also yield a union when the operands' types differ.
+
+**Proposed direction:** lower `&&`/`||` as conditionals (the right operand compiled into the branch that needs it), either by finishing `do_logic_and`/`do_logic_or` or by a lazy-argument form for inline functions. Until then scripts guard an index with a separate `if` (`ANNIUM_SYNTAX.md`'s iterator section).

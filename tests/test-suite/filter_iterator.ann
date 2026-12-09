@@ -1,0 +1,148 @@
+// A user-written iterator for make_array(from_iterator:): a struct plus has_next/next overloads for it.
+// The filter keeps an element by a predicate of (array, index), so a decision may look at the elements
+// after the current one: a group's key ("@...") is kept only while one of its items is allowed.
+// `&&` evaluates both operands (it is an ordinary call of __and), so a bounds check is a separate `if`.
+
+fn allowed($name: string) -> bool => $name != "b" && $name != "x";
+
+fn is_key($name: string) -> bool => $name.starts_with("@");
+
+// $i is runtime: called with a constant index, a constant $i would make `let j = $i + 1` a constant too
+fn keep($names: [string], $i: runtime integer) -> bool {
+    if !is_key($names[$i]) { return allowed($names[$i]); }
+    let j = $i + 1;
+    while j < size($names) {
+        if is_key($names[j]) { return false; }
+        if allowed($names[j]) { return true; }
+        j = j + 1;
+    }
+    return false;
+}
+
+struct group_filter => (names: [string], index: integer = 0);
+
+// has_next moves the index to the next kept element; make_array sees the moved index in next
+inline fn has_next(~group_filter) -> bool {
+    while $0.index < size($0.names) {
+        if keep($0.names, $0.index) { return true; }
+        $0.index = $0.index + 1;
+    }
+    return false;
+}
+
+inline fn next(~group_filter) -> string {
+    let i = $0.index;
+    $0.index = i + 1;
+    return $0.names[i];
+}
+
+fn shown($names: [string]) -> [string] => make_array(from_iterator: new group_filter(names: $names));
+
+// a skip that depends on the elements after the key: group @2 loses all its items, so its key goes too
+let in1: [string] = runtime_cast(["@1", "a", "b", "@2", "b", "x", "@3", "c"]);
+let out1 = shown(in1);
+assert_equal(size(out1), 4);
+assert_equal(out1[0], "@1");
+assert_equal(out1[1], "a");
+assert_equal(out1[2], "@3");
+assert_equal(out1[3], "c");
+
+// nothing is kept: an empty result
+let in2: [string] = runtime_cast(["@1", "b", "x", "@2"]);
+assert_equal(size(shown(in2)), 0);
+
+// everything is kept: the result equals the input
+let in3: [string] = runtime_cast(["@1", "a", "@2", "c", "d"]);
+let out3 = shown(in3);
+assert_equal(size(out3), 5);
+assert_equal(out3[0], "@1");
+assert_equal(out3[1], "a");
+assert_equal(out3[2], "@2");
+assert_equal(out3[3], "c");
+assert_equal(out3[4], "d");
+
+// keys only, the last one at the end of the array
+let in4: [string] = runtime_cast(["@1", "@2"]);
+assert_equal(size(shown(in4)), 0);
+
+// one element kept
+let in5: [string] = runtime_cast(["@1", "b", "a"]);
+let out5 = shown(in5);
+assert_equal(size(out5), 2);
+assert_equal(out5[1], "a");
+let in6: [string] = runtime_cast(["b", "a"]);
+let out6: [string] = shown(in6);
+assert_equal(size(out6), 1);
+assert_equal(out6[0], "a");
+
+// the iterator as a local variable, built by init with the declared type
+let it: group_filter = init(names: in1);
+let out7 = make_array(from_iterator: it);
+assert_equal(size(out7), 4);
+assert_equal(out7[2], "@3");
+
+// LIBRARY FILTERS: filter(array, predicate: f), filter(array, index_predicate: f), make_filter_iterator
+
+// an element predicate: a constexpr function and a capturing (runtime) lambda
+let nums: [integer] = runtime_cast([1, 2, 3, 4, 5, 6]);
+let evens = filter(nums, predicate: fn($x: integer) -> bool => $x % 2 == 0);
+assert_equal(size(evens), 3);
+assert_equal(evens[0], 2);
+assert_equal(evens[1], 4);
+assert_equal(evens[2], 6);
+
+let limit: integer = runtime_cast(3);
+let small = filter(nums, predicate: fn[limit]($x: integer) -> bool => $x <= limit);
+assert_equal(size(small), 3);
+assert_equal(small[2], 3);
+
+// nothing kept, everything kept
+assert_equal(size(filter(nums, predicate: fn($x: integer) -> bool => $x > 100)), 0);
+let all = filter(nums, predicate: fn[limit]($x: integer) -> bool => $x != limit * 100);
+assert_equal(size(all), 6);
+assert_equal(all[5], 6);
+
+// strings, the predicate a named function
+let kept = filter(in1, predicate: allowed);
+assert_equal(size(kept), 5);
+assert_equal(kept[2], "@2");
+
+// an index predicate: the group filter above without a struct of its own
+let groups = filter(in1, index_predicate: keep);
+assert_equal(size(groups), 4);
+assert_equal(groups[0], "@1");
+assert_equal(groups[1], "a");
+assert_equal(groups[2], "@3");
+assert_equal(groups[3], "c");
+assert_equal(size(filter(in2, index_predicate: keep)), 0);
+assert_equal(size(filter(in3, index_predicate: keep)), 5);
+
+// an index predicate as a capturing lambda: an element is kept when it differs from the next one
+let dups: [integer] = runtime_cast([1, 1, 2, 3, 3, 3, 4]);
+let dedup = filter(dups, index_predicate: fn[last: size(dups) - 1]($a: [integer], $i: integer) -> bool {
+    if $i == last { return true; }
+    return $a[$i] != $a[$i + 1];
+});
+assert_equal(size(dedup), 4);
+assert_equal(dedup[0], 1);
+assert_equal(dedup[3], 4);
+
+// a constant input array
+let consts = filter([10, 15, 20, 25], predicate: fn($x: integer) -> bool => $x % 10 == 0);
+assert_equal(size(consts), 2);
+assert_equal(consts[1], 20);
+
+// the iterator itself, to transform the kept elements further
+let strs = make_array(from_iterator: make_transform_iterator(
+    from_iterator: make_filter_iterator(from_array: nums, predicate: fn($x: integer) -> bool => $x > 4),
+    functor: fn($x) -> string => to_string($x)));
+assert_equal(size(strs), 2);
+assert_equal(strs[0], "5");
+assert_equal(strs[1], "6");
+
+// a function returning the filtered array, the predicate reading runtime state through a capture
+fn shown_by(names: [string], banned: string) -> [string] =>
+    filter(names, predicate: fn[banned]($n: string) -> bool => $n != banned);
+let without_c = shown_by(names: in3, banned: runtime_cast("c"));
+assert_equal(size(without_c), 4);
+assert_equal(without_c[3], "d");

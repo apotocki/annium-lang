@@ -26,8 +26,18 @@ public:
     entity_identifier result_element_type;
     entity_identifier arg_element_type;
     optional<size_t> arg_size;
+    optional<size_t> result_size; // empty: an unsized array
     optional<syntax_expression_result> result;
 };
+
+// A runtime fixed-size array of one element is that element itself, no array around it
+// (fixed_array_make_pattern skips arrayify for one element, fixed_array_get_pattern reads it
+// as is); an unsized array is always a real array, whatever its runtime length. So n elements
+// on the stack become the result by arrayify unless they are one element of a fixed-size array.
+static bool needs_arrayify(size_t count, optional<size_t> const& result_size) noexcept
+{
+    return count != 1 || !result_size;
+}
 
 std::expected<functional_match_descriptor_ptr, error_storage> array_implicit_cast_pattern::try_match(fn_compiler_context& ctx, prepared_call const& call, expected_result_t const& exp) const
 {
@@ -93,6 +103,7 @@ std::expected<functional_match_descriptor_ptr, error_storage> array_implicit_cas
     pmd->result_element_type = result_arr_element_type_eid;
     pmd->arg_element_type = arg_element_type_eid;
     pmd->arg_size = arg_arr_size;
+    pmd->result_size = result_arr_size;
     pmd->append_arg(er, argloc);
 
     if (!er.is_const_result) {
@@ -178,8 +189,10 @@ std::expected<functional_match_descriptor_ptr, error_storage> array_implicit_cas
             }
             append_semantic_result(call.expressions, *res, *pmd->result);
         }
-        env.push_back_expression(call.expressions, pmd->result->expressions, semantic::push_value{ smart_blob{ ui64_blob_result(element_ids.size()) } });
-        env.push_back_expression(call.expressions, pmd->result->expressions, semantic::invoke_function{ env.get(builtin_eid::arrayify) });
+        if (needs_arrayify(element_ids.size(), result_arr_size)) {
+            env.push_back_expression(call.expressions, pmd->result->expressions, semantic::push_value{ smart_blob{ ui64_blob_result(element_ids.size()) } });
+            env.push_back_expression(call.expressions, pmd->result->expressions, semantic::invoke_function{ env.get(builtin_eid::arrayify) });
+        }
 
         pmd->append_arg(er, argloc);
         pmd->signature.result.emplace(exp.type, false);
@@ -198,8 +211,13 @@ std::expected<syntax_expression_result, error_storage> array_implicit_cast_patte
     auto& [_, result, argloc] = md.matches.front();
 
     if (vmd.arg_element_type == vmd.result_element_type) {
-        // no need to cast elements, just return with expected type        
+        // no need to cast elements, just return with expected type; but a one-element fixed-size
+        // array (its bare element at runtime) becomes an unsized array only by wrapping it
         result.value_or_type = md.signature.result->entity_id();
+        if (vmd.arg_size && *vmd.arg_size == 1 && !vmd.result_size) {
+            env.push_back_expression(el, result.expressions, semantic::push_value{ smart_blob{ ui64_blob_result(1) } });
+            env.push_back_expression(el, result.expressions, semantic::invoke_function(env.get(builtin_eid::arrayify)));
+        }
         return std::move(result);
     }
 
@@ -239,9 +257,11 @@ std::expected<syntax_expression_result, error_storage> array_implicit_cast_patte
     }
 
     // Push the element count and invoke arrayify to create the vector
-    env.push_back_expression(el, result.expressions, semantic::push_value{ smart_blob{ ui64_blob_result(array_size) } });
-    env.push_back_expression(el, result.expressions, semantic::invoke_function(env.get(builtin_eid::arrayify)));
-    
+    if (needs_arrayify(array_size, vmd.result_size)) {
+        env.push_back_expression(el, result.expressions, semantic::push_value{ smart_blob{ ui64_blob_result(array_size) } });
+        env.push_back_expression(el, result.expressions, semantic::invoke_function(env.get(builtin_eid::arrayify)));
+    }
+
     // remove unfolded array from stack
     BOOST_ASSERT(array_size <= (std::numeric_limits<decltype(semantic::truncate_values::count)>::max)());
     env.push_back_expression(el, result.expressions, semantic::truncate_values{ .count = static_cast<uint16_t>(array_size), .keep_back = 1 });

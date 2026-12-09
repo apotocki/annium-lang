@@ -689,3 +689,56 @@ it.
 
 **Test coverage added:** `tests/test-suite/tuple_operations.ann` (`~tuple()`, `~tuple(_)`, `~tuple(...)` against tuples
 of zero, one and two fields).
+
+## A one-element runtime array converted to another array type kept or gained the wrong shape
+
+**File:** `src/annium/entities/array/array_implicit_cast_pattern.cpp`
+
+A runtime fixed-size array of one element is its bare element at runtime: `fixed_array_make_pattern` skips `arrayify`
+for one element and `fixed_array_get_pattern` reads it as is. An unsized array (`[T]`) is always a real array. The
+cast between array types ignored this in both directions:
+
+- with the same element type it only relabeled the value, so `[x,]` became a `[T]` that was still the bare element:
+  `let a: [integer] = [runtime_cast(1),]; size(a)` failed with `expected array, got 1`, and for `[string]` (also
+  `runtime_cast(["x",])`, or such an argument to a `[string]` parameter) the process died;
+- with an element cast it always ran `arrayify`, so `let b: decimal[1] = [runtime_cast(1),]` held a one-element array
+  where its type promised the bare element (`b[0]` gave `[1:decimal]`).
+
+**Fix:** the match descriptor keeps the result's size; the same-element-type path wraps a one-element fixed array into
+`arrayify(1)` when the result is unsized, and the element-cast paths (runtime and constant argument) call `arrayify`
+unless the result is a one-element fixed-size array (`needs_arrayify`).
+
+**Test coverage added:** `tests/test-suite/array_operations.ann` (one-element arrays converted to `[integer]`,
+`[decimal]`, `decimal[1]`, `[string]`, and passed to a `[string]` parameter).
+
+## A string given to an array builtin terminated the process instead of raising an error
+
+**File:** `src/annium/library/annium_library.cpp`
+
+Reached through the one-element `[string]` cast above (a bare string handed to `__array_size`), and directly by
+`__array_size(runtime_cast("x"))`.
+
+**Cause:** the array builtins (`__array_size`, `__array_at`, `__array_set_at`, `__ref_at`) dispatch on the blob through
+`blob_type_selector` and treat the type it passes as the array's *element* type: their generic branch calls
+`array_size_of<T>`/`data_of<T>` with it. But `blob_type_selector` passes an element type only for a packed scalar array
+or a boxed one (`blob_result`); for a string (and an error) it passes `std::string_view`, for an object
+`sonia::invocation::object` — the type of the whole value. Those blobs pass the builtins' `is_array` check, since
+`blob_type::string`/`error`/`object` carry blob_type's "is array" bit (a string is stored as an array of characters). So a
+string's bytes were read as an array of `string_view`s: a 32-byte string had "size" 2, and `__array_at` would have built
+a `string_view` from the string's characters taken as a pointer. The guards excluded only `nullptr_t`/`void` (and
+`object` in two of the four).
+
+How it ended the process rather than raising: `array_size_of<T>` asserts that the byte size is a multiple of
+`sizeof(T)`, false for most strings read as `string_view`s. In this build `BOOST_ASSERT` stays on in release
+(`BOOST_ENABLE_ASSERT_HANDLER`, `sonia/config.hpp`) and its handler throws, but `array_size_of` is declared
+`noexcept(!sonia_is_debug)` — `noexcept` in release — so the throw called `std::terminate` (`0xC0000409`). That
+combination (a release-active, throwing assert inside a release-`noexcept` function) is left as it is in `sonia-prime`;
+it only turned the wrong instantiation into a crash.
+
+**Fix:** the four builtins take the element type from an explicit list, `is_array_element_v` (integral, floating point,
+`float16`, `blob_result` — the same set `__unfold` already accepted), and raise `expected array, got ...` for anything else,
+so `array_size_of`/`data_of` are never instantiated with a whole-value type. `__unfold` checks `is_value_array` (`is_array`
+and not a string): to it a string is one value, left alone like any other non-array.
+
+**Test coverage:** none automated — the suite (`tests/annium_test.cpp`) compares a program's output and has no way to
+expect a runtime error; checked by hand (`__array_size` on strings of 1, 32 and 42 bytes: an error each, no termination).
