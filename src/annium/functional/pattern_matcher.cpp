@@ -128,7 +128,7 @@ error_storage pattern_matcher::do_match(syntax_pattern::signature_descriptor con
         }
         if (field.ellipsis) {
             err = visit([this, &smplfields](auto const& field_name) -> error_storage {
-                if constexpr (std::is_same_v<nullptr_t, std::decay_t<decltype(field_name)>> || std::is_same_v<placeholder, std::decay_t<decltype(field_name)>>) {
+                if constexpr (std::is_same_v<std::nullptr_t, std::decay_t<decltype(field_name)>> || std::is_same_v<placeholder, std::decay_t<decltype(field_name)>>) {
                     return do_match_positioned_ellipsis_field(fld_it->bound_variable, smplfields);
                 //} else if constexpr (std::is_same_v<context_identifier, std::decay_t<decltype(field_name)>>) {
                 //    return do_match_positioned_ellipsis_field(field_name.name, smplfields);
@@ -141,7 +141,7 @@ error_storage pattern_matcher::do_match(syntax_pattern::signature_descriptor con
             if (err) return err;
         } else {
             err = visit([this, &field, &smplfields, &type](auto const& field_name) -> error_storage {
-                if constexpr (std::is_same_v<nullptr_t, std::decay_t<decltype(field_name)>>) {
+                if constexpr (std::is_same_v<std::nullptr_t, std::decay_t<decltype(field_name)>>) {
                     if (smplfields.empty()) {
                         return make_error<basic_general_error>(resource_location{}, "Cannot match unnamed field in signature"sv, nullptr, type.location);
                     }
@@ -183,7 +183,7 @@ error_storage pattern_matcher::do_match(syntax_pattern::signature_descriptor con
     // Then match each field specified in the pattern
     for (const auto& field : sd.fields) {
         err = apply_visitor(make_functional_visitor<error_storage>([this, psig, &type](auto const& field_name) -> error_storage {
-            if constexpr (std::is_same_v<placeholder, std::decay_t<decltype(field_name)>> || std::is_same_v<nullptr_t, std::decay_t<decltype(field_name)>>) {
+            if constexpr (std::is_same_v<placeholder, std::decay_t<decltype(field_name)>> || std::is_same_v<std::nullptr_t, std::decay_t<decltype(field_name)>>) {
                 return {}; // Placeholder or nullptr matches any field name
             } else if constexpr (std::is_same_v<annotated_identifier, std::decay_t<decltype(field_name)>>) {
                 const field_descriptor* pfd = psig->find_field(field_name.value);
@@ -403,7 +403,7 @@ error_storage pattern_matcher::do_match_positioned_ellipsis_field(annotated_iden
                 return make_error<basic_general_error>(pcontext->name.location, 
                     "Field not found in entity"sv, pcontext->name.value, type.location);
             }
-        } else if (get<placeholder>(&field.name) || get<nullptr_t>(&field.name)) {
+        } else if (get<placeholder>(&field.name) || get<std::nullptr_t>(&field.name)) {
             // Cannot match unnamed fields without an index
             return make_error<basic_general_error>(type.location, 
                 "Cannot match unnamed field without an index"sv, type.value, get_start_location(pattern_));

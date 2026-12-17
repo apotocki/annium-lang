@@ -630,7 +630,7 @@ std::ostream& environment::print_to(std::ostream& os, syntax_pattern::signature_
                     print_to(os, p.name.value) << ": "sv;
                 } else if constexpr (std::is_same_v<syntax_expression, std::decay_t<decltype(p)>>) {
                     print_to(os << '{', p) << "}: "sv;
-                } else { // nullptr_t
+                } else { // std::nullptr_t
                     BOOST_ASSERT(p == nullptr);
                 }
             }, f.name);

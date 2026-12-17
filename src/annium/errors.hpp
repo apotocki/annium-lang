@@ -114,7 +114,7 @@ public:
 class basic_general_error : public general_error
 {
 protected:
-    using object_t = std::variant<nullptr_t, syntax_expression, qname, qname_view, qname_identifier, entity_identifier, identifier>;
+    using object_t = std::variant<std::nullptr_t, syntax_expression, qname, qname_view, qname_identifier, entity_identifier, identifier>;
 
     location_t location_;
     resource_location reflocation_;
@@ -145,7 +145,7 @@ public:
 class binary_relation_error : public error
 {
 protected:
-    using object_t = std::variant<nullptr_t, syntax_expression const*, qname, qname_view, qname_identifier, entity_identifier, identifier>;
+    using object_t = std::variant<std::nullptr_t, syntax_expression const*, qname, qname_view, qname_identifier, entity_identifier, identifier>;
 
     resource_location location_;
     resource_location reflocation_;

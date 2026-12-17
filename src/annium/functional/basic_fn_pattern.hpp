@@ -142,7 +142,7 @@ protected:
     using parameters_t = small_vector<parameter_descriptor, 8>;
     parameters_t parameters_;
 
-    std::variant<nullptr_t, syntax_expression, syntax_pattern> result_; // auto or type/value expression or pattern
+    std::variant<std::nullptr_t, syntax_expression, syntax_pattern> result_; // auto or type/value expression or pattern
 
 public:
     basic_fn_pattern() = default;

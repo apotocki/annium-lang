@@ -244,6 +244,6 @@ private:
 
 //struct pattern_local_variable { size_t var_index; };
 //struct pattern_variable { identifier id; };
-//using pattern_expression_t = variant<nullptr_t, annotated_qname_identifier, entity_identifier, pattern_local_variable, pattern_variable>;
+//using pattern_expression_t = variant<std::nullptr_t, annotated_qname_identifier, entity_identifier, pattern_local_variable, pattern_variable>;
 
 }

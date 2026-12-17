@@ -31,7 +31,7 @@ error_storage basic_fn_pattern::init(fn_compiler_context& ctx, fn_pure const& fn
 {
     location = fnd.location;
     visit([this](auto&& expr) {
-        if constexpr (std::is_same_v<std::decay_t<decltype(expr)>, nullptr_t>) {
+        if constexpr (std::is_same_v<std::decay_t<decltype(expr)>, std::nullptr_t>) {
             result_ = nullptr;
         } else {
             static_assert(
@@ -388,7 +388,7 @@ std::ostream& basic_fn_pattern::print(environment const& e, std::ostream& ss) co
     }
     
     visit([&ss, &e](auto&& v) {
-        if constexpr (std::is_same_v<std::decay_t<decltype(v)>, nullptr_t>) {
+        if constexpr (std::is_same_v<std::decay_t<decltype(v)>, std::nullptr_t>) {
             ss << ")->auto"sv;
         } else if constexpr (std::is_same_v<std::decay_t<decltype(v)>, syntax_expression>) {
             e.print_to(ss << ")->"sv, v);

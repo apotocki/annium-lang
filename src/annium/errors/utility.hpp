@@ -14,7 +14,7 @@ struct printer_resolver_visitor
     environment const& e_;
     explicit printer_resolver_visitor(environment const& e) : e_{ e } {}
 
-    inline result_type operator()(nullptr_t const&) const { return {}; }
+    inline result_type operator()(std::nullptr_t const&) const { return {}; }
     //inline result_type operator()(null_t const&) const { return {}; }
 
     template <typename T>

@@ -315,7 +315,7 @@ struct syntax_pattern
     struct field
     {
         // unnamed, any name, particular name, bind name to identifier, name is the result of an expression
-        std::variant<nullptr_t, placeholder, annotated_identifier, context_identifier, syntax_expression const*> name;
+        std::variant<std::nullptr_t, placeholder, annotated_identifier, context_identifier, syntax_expression const*> name;
         // used for binding the value to a variable
         annotated_identifier bound_variable;
         syntax_pattern const* value;
@@ -387,7 +387,7 @@ struct fn_pure
     resource_location location; // used when as a statement
     span<const parameter> parameters;
     syntax_expression const* requirement; // optional
-    std::variant<nullptr_t, syntax_expression const*, syntax_pattern const*> result; // undefined or type expression or pattern
+    std::variant<std::nullptr_t, syntax_expression const*, syntax_pattern const*> result; // undefined or type expression or pattern
 
     fn_kind kind = fn_kind::DEFAULT;
 };
@@ -529,7 +529,7 @@ template <typename TermT>
 struct opt_named_term
 {
     using named_pair_t = std::tuple<annotated_identifier, TermT>;
-    std::variant<named_pair_t, TermT, nullptr_t> term;
+    std::variant<named_pair_t, TermT, std::nullptr_t> term;
 
     inline opt_named_term() noexcept : term{ nullptr } {
         BOOST_ASSERT(term.index() >= 0);
@@ -562,7 +562,7 @@ struct opt_named_term
         BOOST_ASSERT(get<0>(get<named_pair_t>(term)));
     }
 
-    inline explicit operator bool() const noexcept { return !std::holds_alternative<nullptr_t>(term); }
+    inline explicit operator bool() const noexcept { return !std::holds_alternative<std::nullptr_t>(term); }
 
     inline bool has_name() const noexcept { return std::holds_alternative<named_pair_t>(term); }
     inline const annotated_identifier * name() const noexcept
