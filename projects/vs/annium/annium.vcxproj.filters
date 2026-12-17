@@ -884,15 +884,6 @@
     <ClInclude Include="..\..\..\src\annium\functional\general\qname_implicit_cast_pattern.hpp">
       <Filter>annium\functional\general</Filter>
     </ClInclude>
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vmop_proto.hpp">
-      <Filter>annium\vm</Filter>
-    </ClInclude>
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm2.gen.hpp">
-      <Filter>annium\vm</Filter>
-    </ClInclude>
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm.hpp">
-      <Filter>annium\vm</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\src\annium\generate_bootstrap.ps1">
@@ -908,9 +899,6 @@
     </CustomBuild>
     <CustomBuild Include="..\..\..\src\annium\annium.y">
       <Filter>annium</Filter>
-    </CustomBuild>
-    <CustomBuild Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm2.hpp">
-      <Filter>annium\vm</Filter>
     </CustomBuild>
   </ItemGroup>
 </Project>

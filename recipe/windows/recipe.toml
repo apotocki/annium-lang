@@ -1,0 +1,75 @@
+# annium: the compiler and virtual machine of the annium language, C++23. The static library annium and its headers
+# (src/annium/, src/sonia/mvvm/), built against the headers of sonia-prime, numetron, dataforge, lexertl and Boost: a
+# consumer links the core of sonia-prime (SoniaPrimeCore) beside it, or builds sonia-prime itself and takes its package
+# with headers-only. A library and a tool at once: the program annium-compile, the compiler of annium scripts into the
+# precompiled images (.annc) the library loads, is built in the tool slice; a consumer takes it from its [deps.annium]
+# with deliver = ["annium-compile"] (otok-toml.md 7.1), so that the images and the runtime come from one version. The
+# recipe's CMakeLists.txt builds both. The Windows variant; recipe/windows, recipe/linux, recipe/android and
+# recipe/apple differ only in [platforms] (and the privacy manifest of Apple).
+[recipe]
+api = 1
+library = "annium"
+name = "annium"
+version = "0.0.0"
+revision = 1
+license = "MIT"
+license-files = ["LICENSE"]
+homepage = "https://github.com/apotocki/annium-lang"
+description = "annium: the compiler and virtual machine of the annium language (C++23), with its compiler of scripts into precompiled images, annium-compile."
+keywords = ["language", "compiler", "interpreter", "virtual-machine", "scripting"]
+linkage = ["static"]
+cxx-standard = ">= 23"
+
+# The recipe lives in annium-lang's own repository (recipe/windows/), so the commit it builds is an earlier one of the
+# same repository: a commit cannot name itself. It, version and revision are not kept up to date here: publish.yml of
+# .github/workflows writes the published recipes with them to the branch otok-recipes (tools/bump-recipes.py). The
+# version 0.0.0 stands for "never published": the first publication is VERSION.0.
+[source]
+git = "https://github.com/apotocki/annium-lang"
+commit = "c53c86611d4975b5c8a175dcdde416f389e97c5a"
+
+[platforms]
+supported = ["windows"]
+architectures = { windows = ["x86_64"] }
+build-on = ["windows/msvc"]
+
+# the program of the tool slice (build.lua: slice.is_tool)
+[tool]
+programs = ["annium-compile"]
+
+# the headers include sonia-prime's, numetron's, dataforge's and lexertl's (sonia-prime's JSON lexer); annium-compile
+# links the core of sonia-prime and Boost's libraries
+[deps.sonia-prime]
+version = "~> 0.1"
+default-recipe = "apotocki/sonia-prime"
+
+[deps.boost]
+version = "~> 1.92"
+default-recipe = "apotocki/boost"
+requires-options = { libraries = ["context", "log", "program_options", "serialization", "thread"] }
+
+[deps.numetron]
+version = "~> 0.1.2"
+default-recipe = "apotocki/numetron"
+
+[deps.dataforge]
+version = "~> 0.1.3"
+default-recipe = "apotocki/dataforge"
+
+[deps.lexertl]
+version = "~> 1.3.6"
+default-recipe = "apotocki/lexertl"
+
+[toolchains]
+cmake = { version = ">= 3.25", default-recipe = "apotocki/cmake" }
+ninja = { version = ">= 1.10", default-recipe = "apotocki/ninja" }
+# flex and bison, which generate the parser (projects/cmake/annium: BISON_EXECUTABLE, FLEX_EXECUTABLE)
+flex = { version = ">= 2.6", default-recipe = "apotocki/flex" }
+bison = { version = ">= 3.8", default-recipe = "apotocki/bison" }
+
+[[product]]
+name = "Annium"
+libraries = ["annium"]
+link = { runtime = "c++" }
+# what the headers must know: sonia-prime's API is static (SONIA_PRIME_API of sonia/prime_config.hpp)
+defines = ["SONIA_PRIME_STATIC"]

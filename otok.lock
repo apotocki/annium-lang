@@ -16,32 +16,17 @@ source = { url = "https://archives.boost.io/release/1.92.0/source/boost_1_92_0.t
 license = "BSL-1.0"
 
 [[package]]
-library = "gmp"
+library = "dataforge"
 target = "windows"
 build-on = ["windows/msvc"]
-recipe = "apotocki/gmp"
+recipe = "apotocki/dataforge"
 variant = "windows"
-version = "6.3.0"
-revision = 3
-recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "acde6a277b028464290fcac2fd89c0cfef87f9f1", path = "recipes/gmp/6.3/windows" }
-recipe-sha256 = "e54470f4dd98d43071980d7ee3d72302fa9cde9b2ae6eff8ba8f5a1ebb3b3841"
-source = { url = "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz", sha256 = "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898", mirrors = ["https://ftpmirror.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz", "https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz"] }
-license = "LGPL-3.0-or-later OR GPL-2.0-or-later"
-tool-dependencies = ["make@4.4.1"]
-
-[[package]]
-library = "googletest"
-target = "windows"
-build-on = ["windows/msvc"]
-recipe = "apotocki/googletest"
-variant = "windows"
-version = "1.18.0"
-revision = 3
-recipe-source = { git = "https://github.com/otok-dev/recipes.git", commit = "df3f6c49ed5b9892656e02ec512271d6906ebf3d", path = "recipes/googletest/1.18/windows" }
-recipe-sha256 = "98f45605cb81b6266c18f934449349e42f5abe623aa1385b09e599d2493ecb38"
-source = { git = "https://github.com/google/googletest", commit = "063de7e9578f82b369302001269680b4b1553359", tag = "v1.18.0" }
-license = "BSD-3-Clause"
-tool-dependencies = ["cmake@4.5.1", "ninja@1.13.2"]
+version = "0.1.3"
+revision = 1
+recipe-source = { git = "https://github.com/apotocki/dataforge", commit = "8b5c81ee9908919a1ed6d26c717d0e1acefe89b3", path = "recipe/windows" }
+recipe-sha256 = "59b35491f08e6aa9352c7abc17de615585784cc9f9c7cf0f55c0be02992fa255"
+source = { git = "https://github.com/apotocki/dataforge", commit = "442b6accd84e447b94b6ffa559d1ba4cfa52d9a3" }
+license = "BSL-1.0"
 
 [[package]]
 library = "icu4c"
@@ -57,6 +42,33 @@ source = { url = "https://github.com/unicode-org/icu/releases/download/release-7
 resources = [{ name = "data", url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-data-bin-l.zip", sha256 = "72489fb316a60ae1c1da205866edd01b17e8fbf8354ad0615e6cc60f74e08811" }, { name = "data_sources", url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-data.zip", sha256 = "b3a430009bb5fab77b1a4b98fab85cc8f887e26d4e4166121724298ae14d7224" }]
 license = "Unicode-3.0"
 tool-dependencies = ["make@4.4.1", "python@3.15.2"]
+
+[[package]]
+library = "lexertl"
+target = "windows"
+build-on = ["windows/msvc"]
+recipe = "apotocki/lexertl"
+variant = "windows"
+version = "1.3.6"
+revision = 1
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "4ac0f82f96cbd549e6cf3144d745d5aaf2b01b7a", path = "recipes/lexertl/1.3/windows" }
+recipe-sha256 = "0a32312d08c9b3fdc1ace6af70075e1718a31cf0e83661a7f3ebcc5d0f21f490"
+source = { git = "https://github.com/BenHanson/lexertl14", commit = "e6f3402d186148bd4b42dc704bedb83a185f0373" }
+license = "BSL-1.0"
+
+[[package]]
+library = "numetron"
+target = "windows"
+build-on = ["windows/msvc"]
+recipe = "apotocki/numetron"
+variant = "windows"
+version = "0.1.2"
+revision = 1
+recipe-source = { git = "https://github.com/apotocki/numetron", commit = "f53aeaa00d3d61e5b86812871f10c0f884e0edb4", path = "recipe/windows" }
+recipe-sha256 = "c7ee77eed566a597c67969039d8e85c19153d000b1058c262323e953043f2fb9"
+source = { git = "https://github.com/apotocki/numetron", commit = "af2fb88c08fce1d78641ac4752a9008b838de6ed" }
+license = "MIT AND BSL-1.0"
+tool-dependencies = ["cmake@4.5.1", "ninja@1.13.2"]
 
 [[tool-package]]
 library = "bison"

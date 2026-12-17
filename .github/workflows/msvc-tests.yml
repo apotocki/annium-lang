@@ -1,10 +1,12 @@
 name: Windows MSVC Tests
 
 on:
+  # main's pushes are tested by publish.yml, which calls this workflow
   push:
-    branches: [ main ]
+    branches-ignore: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_call:
 
 env:
   # the otok release to install, e.g. 0.5.6; empty: the latest release (never a release candidate)
@@ -17,13 +19,9 @@ jobs:
     runs-on: windows-2025-vs2026
 
     steps:
+      # no submodules: sonia-prime, numetron, dataforge and lexertl come from otok (otok.toml)
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-            submodules: false
-
-      - name: Force checkout all submodules (including update=none)
-        run: git -c submodule."tpls/dataforge".update=checkout -c submodule."tpls/numetron".update=checkout -c submodule."tpls/sonia-prime".update=checkout submodule update --init --recursive
 
       - name: Install otok
         shell: pwsh
@@ -64,20 +62,31 @@ jobs:
 
             "version=$version" >> $env:GITHUB_OUTPUT
 
+      # generation 2 since the shared build cache: the slices of before, built by runners, are not restored, so install
+      # takes those of the store (pushed by any machine of the same MSVC, whose keys they share) rather than pushing again
+      # the runner's own, whose bytes differ (MSVC's builds are not reproducible)
       - name: Cache otok
         uses: actions/cache@v4
         with:
             path: ${{ env.OTOK_CACHE_DIR }}
-            key: otok-${{ runner.os }}-${{ steps.msvc.outputs.version }}-${{ hashFiles('otok.toml', 'otok.lock') }}
+            key: otok-2-${{ runner.os }}-${{ steps.msvc.outputs.version }}-${{ hashFiles('otok.toml', 'otok.lock') }}
             restore-keys: |
-              otok-${{ runner.os }}-${{ steps.msvc.outputs.version }}-
-              otok-${{ runner.os }}-
+              otok-2-${{ runner.os }}-${{ steps.msvc.outputs.version }}-
+              otok-2-${{ runner.os }}-
 
       # a failed build keeps its whole work directory in failed/ (OTOK_KEEP_BUILD_DIRS), for the files uploaded below
+      # otok's shared build cache (otok's config.md 2.3) at OTOK_CACHE_URL with the token OTOK_CACHE_WRITE_TOKEN, secrets of
+      # the repository; the token reads and writes: read on pull requests, pushed to otherwise, in parts of 64M (Cloudflare,
+      # in front of it, refuses bodies above 100 MB); none without them (a pull request of a fork gets no secrets)
       - name: Install Dependencies
         env:
           OTOK_KEEP_BUILD_DIRS: 1
+          OTOK_BUILD_CACHE_TOKEN: ${{ secrets.OTOK_CACHE_WRITE_TOKEN }}
+          OTOK_BUILD_CACHE: ${{ secrets.OTOK_CACHE_WRITE_TOKEN && secrets.OTOK_CACHE_URL || '' }}
+          OTOK_BUILD_CACHE_PUSH: ${{ github.event_name != 'pull_request' && secrets.OTOK_CACHE_WRITE_TOKEN && secrets.OTOK_CACHE_URL || '' }}
+          OTOK_BUILD_CACHE_PART_SIZE: 64M
         run: otok install --locked --progress plain
+
 
       # the whole logs of failed builds (otok prints only their end), what the sandbox refused, and b2's configuration
       - name: Upload logs of failed builds

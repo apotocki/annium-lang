@@ -20,141 +20,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\..\tests\annium_test.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\applied\scoped_services.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\applied\tests_external.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\applied\tests_main.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\algo\algorithm.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\algo\round_robin.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\barrier.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\condition_variable.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\context.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\fiber.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\mutex.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\postponer.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\scheduler.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\logger\logger.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sal\windows_sal.cpp">
-      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">_SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|x64'">_SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ClCompile>
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\basic_service_factory.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\bundle.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\durable_type_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\environment.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\local_service_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\local_type_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\multimethod_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\prime_bundle.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\services.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\services_host.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\service_locator.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\singleton_locator.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sys\windows\thread_pool.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sys\windows\thread_pool_api.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sys\windows\windows.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\assert_handler.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\file_persister.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\invocable.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\invocation.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\value_decoder.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\value_encoder.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\iterators\file_region_iterator.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\json\json_value.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\json\json_model.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\context_shared.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\default_stack.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\mvvm\view_model.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\applied\tests_external.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\config.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\algo\algorithm.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\algo\round_robin.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\barrier.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\condition_variable.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\context.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\config.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\convert.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\cpu_relax.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\data.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\decay_copy.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\disable_overload.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\fss.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\futex.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\spinlock.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\spinlock_status.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\spinlock_ttas.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\spinlock_ttas_adaptive.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\spinlock_ttas_adaptive_futex.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\detail\spinlock_ttas_futex.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\exceptions.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\fiber.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\fixedsize_stack.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\fss.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\async.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\detail\shared_state.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\detail\shared_state_object.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\detail\task_base.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\detail\task_object.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\future.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\future_status.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\packaged_task.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future\promise.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\mutex.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\operations.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\policy.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\postponer.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\properties.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\scheduler.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\segmented_stack.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\type.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\invocable_registry.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\invocation.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\serialization.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\value_decoder.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\value_encoder.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\json\json_cast.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\json\value.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\compiler.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\entity.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\entity_registry.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\identifier_builder.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\parameterized_identifier_registry.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\qname.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\qname_registry.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\string_literal_registry.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\utility.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\lang\vm.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\optimized\array.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\optimized\decimal.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\optimized\holder.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\optimized\integer.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\optimized\maybe_array.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\json\lexems.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\json\lexertl_lexer.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\json\model.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\json\parser.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\lexer.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\utility.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\mvvm\view_model.hpp" />
-    <ClInclude Include="$(SolutionDir)modules\sonia-prime\sonia\utility\mvvm\view_model.ipp" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(SolutionDir)modules\numetron\msvc\numetron.vcxproj">
-      <Project>{b3da4b02-589c-4f86-b8be-4cccd9faa17b}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\annium\annium.vcxproj">
       <Project>{3ddb116f-4c58-4e9b-9ae2-5590b2c3d562}</Project>
     </ProjectReference>
@@ -199,9 +68,10 @@
     <None Include="..\..\..\tests\test-suite\whiles.ann" />
   </ItemGroup>
   <ItemGroup>
-    <Natvis Include="$(SolutionDir)modules\sonia-prime\projects\vs\sonia.natvis" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <!-- numetron and dataforge of otok.toml: their defines (NUMETRON_COMPILED, NUMETRON_BACKEND_ASM) and the library -->
+    <OtokProducts>Numetron;DataForge;Lexertl;SoniaPrimeCore;SoniaPrimeTests;SoniaPrimeTestsMain</OtokProducts>
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{70fc1bb7-7fc5-45fa-af6d-930318b229ba}</ProjectGuid>
@@ -257,13 +127,13 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;NUMETRON_COMPILED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp23</LanguageStandard>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir)modules\sonia-prime;$(SolutionDir)modules\sonia-prime\third_party\lexertl14\include;$(SolutionDir)modules\dataforge\include;$(SolutionDir)modules\numetron\include;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/Zc:__cplusplus /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
@@ -278,13 +148,13 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;NUMETRON_COMPILED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp23</LanguageStandard>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir)modules\sonia-prime;$(SolutionDir)modules\sonia-prime\third_party\lexertl14\include;$(SolutionDir)modules\dataforge\include;$(SolutionDir)modules\numetron\include;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/Zc:__cplusplus /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
@@ -297,12 +167,12 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;AUTO_TEST_REGISTRATION;NUMETRON_COMPILED;NUMETRON_BACKEND_ASM;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;AUTO_TEST_REGISTRATION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir)modules\sonia-prime;$(SolutionDir)modules\sonia-prime\third_party\lexertl14\include;$(SolutionDir)modules\dataforge\include;$(SolutionDir)modules\numetron\include;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/bigobj /Zc:__cplusplus /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp23</LanguageStandard>
     </ClCompile>
@@ -319,13 +189,13 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;AUTO_TEST_REGISTRATION;NUMETRON_COMPILED;NUMETRON_BACKEND_ASM;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;AUTO_TEST_REGISTRATION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir)modules\sonia-prime;$(SolutionDir)modules\sonia-prime\third_party\lexertl14\include;$(SolutionDir)modules\dataforge\include;$(SolutionDir)modules\numetron\include;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/bigobj /Zc:__cplusplus /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>

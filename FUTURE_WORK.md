@@ -215,3 +215,12 @@ A tuple-element reference (`ref(of: E)` from `t.0`, see `RESOLVED.md`'s `ref(T)`
 **Problem:** `a && b` / `a || b` are calls of `bootstrap.ann`'s `inline fn __and($LHS, $RHS)` / `__or`, whose arguments are evaluated before the call: no short-circuit. `i < size(a) && a[i] == x` indexes past the end when `i == size(a)` (`index out of range`). The native short-circuit lowering, `base_expression_visitor::do_logic_and`, is written but disabled (`#if 0`); the operators dispatch to `builtin_qnid::logical_and`/`logical_or` instead. They also yield a union when the operands' types differ.
 
 **Proposed direction:** lower `&&`/`||` as conditionals (the right operand compiled into the branch that needs it), either by finishing `do_logic_and`/`do_logic_or` or by a lazy-argument form for inline functions. Until then scripts guard an index with a separate `if` (`ANNIUM_SYNTAX.md`'s iterator section).
+
+## 32-bit Android ABIs in the otok recipes
+
+The Android recipes of annium and sonia-prime (`recipe/android/recipe.toml`) build `arm64-v8a` and `x86_64` only. On
+`armeabi-v7a` and `x86` the headers do not compile: numetron's `integer_view.hpp` (line ~308) has no operator for
+`long long` against `basic_integer_view<...>`, and sonia-prime's `invocation.hpp` (line ~1312) constructs
+`bigint_view_t` from `long long` with no matching constructor; on 64-bit ABIs `long long` and `int64_t` are the same
+type of `long`'s width, on 32-bit ones they are not handled. The apps (potohex) ship the two 64-bit ABIs only, so this
+waits until a consumer needs 32-bit; the fix belongs in numetron and sonia-prime, then the `architectures` line goes.

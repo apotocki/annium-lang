@@ -160,12 +160,84 @@ elseif(APPLE)
 endif()
 
 set (COMMON_INCLUDE)
-set (NUMETRON_HOME ${PROJECT_HOME}/modules/numetron)
-set (DATAFORGE_HOME ${PROJECT_HOME}/modules/dataforge)
-set (SONIA_HOME ${PROJECT_HOME}/modules/sonia-prime)
+# sonia-prime, from the first of:
+#   - the modules of the including build (PotoHEX: PROJECT_HOME/modules/sonia-prime);
+#   - a checkout given as SONIA_HOME (-D or the environment), whose sources annium_tests compiles itself;
+#   - the products of an otok output (OTOK_DIR above): SoniaPrime (headers), SoniaPrimeCore, SoniaPrimeTests and
+#     SoniaPrimeTestsMain (annium_tests).
+# The target `sonia-prime-headers` gives annium its headers; a target of that name of the including build is taken as
+# it is.
+if (NOT DEFINED SONIA_HOME AND EXISTS ${PROJECT_HOME}/modules/sonia-prime/sonia)
+    set (SONIA_HOME ${PROJECT_HOME}/modules/sonia-prime)
+endif()
+if (NOT DEFINED SONIA_HOME AND DEFINED ENV{SONIA_HOME})
+    set (SONIA_HOME $ENV{SONIA_HOME})
+endif()
+if (NOT TARGET sonia-prime-headers)
+    add_library(sonia-prime-headers INTERFACE)
+    if (DEFINED SONIA_HOME)
+        target_include_directories(sonia-prime-headers INTERFACE ${SONIA_HOME})
+    elseif (TARGET otok::SoniaPrime)
+        target_link_libraries(sonia-prime-headers INTERFACE otok::SoniaPrime)
+    else()
+        message(FATAL_ERROR "annium-lang: no sonia-prime: give an otok output with it (-DOTOK_DIR=<dir>, otok.toml) or a "
+            "checkout (-DSONIA_HOME=<dir>)")
+    endif()
+endif()
 set (ANNIUM_HOME ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_subdirectory(${PROJECT_HOME}/modules/numetron/lib "${CMAKE_CURRENT_BINARY_DIR}/numetron-lib")
+# numetron and dataforge, as the targets `numetron` and `dataforge` the projects link, from the first of:
+#   - the modules of the including build (PotoHEX, the recipe of efs-core: PROJECT_HOME/modules/numetron, dataforge);
+#   - checkouts given as NUMETRON_HOME and DATAFORGE_HOME;
+#   - the products Numetron and DataForge of an otok output (OTOK_DIR above), those of otok.toml's [deps].
+# A `numetron` target of the including build is taken as it is.
+if (NOT DEFINED NUMETRON_HOME AND EXISTS ${PROJECT_HOME}/modules/numetron/lib)
+    set (NUMETRON_HOME ${PROJECT_HOME}/modules/numetron)
+endif()
+if (NOT DEFINED DATAFORGE_HOME AND EXISTS ${PROJECT_HOME}/modules/dataforge/include)
+    set (DATAFORGE_HOME ${PROJECT_HOME}/modules/dataforge)
+endif()
+if (NOT TARGET numetron)
+    if (DEFINED NUMETRON_HOME)
+        add_subdirectory(${NUMETRON_HOME}/lib "${CMAKE_CURRENT_BINARY_DIR}/numetron-lib")
+        target_include_directories(numetron INTERFACE ${NUMETRON_HOME}/include)
+    elseif (TARGET otok::Numetron)
+        add_library(numetron INTERFACE)
+        target_link_libraries(numetron INTERFACE otok::Numetron)
+    else()
+        message(FATAL_ERROR "annium-lang: no numetron: give an otok output with it (-DOTOK_DIR=<dir>, otok.toml) or a "
+            "checkout (-DNUMETRON_HOME=<dir>)")
+    endif()
+endif()
+if (NOT TARGET dataforge)
+    add_library(dataforge INTERFACE)
+    if (DEFINED DATAFORGE_HOME)
+        target_include_directories(dataforge INTERFACE ${DATAFORGE_HOME}/include)
+    elseif (TARGET otok::DataForge)
+        target_link_libraries(dataforge INTERFACE otok::DataForge)
+    else()
+        message(FATAL_ERROR "annium-lang: no dataforge: give an otok output with it (-DOTOK_DIR=<dir>, otok.toml) or a "
+            "checkout (-DDATAFORGE_HOME=<dir>)")
+    endif()
+endif()
+# lexertl (lexertl14, header-only: sonia-prime's JSON lexer), as the target `lexertl`, from the first of: a checkout given
+# as LEXERTL_HOME; the copy in third_party/ of a sonia-prime that still carries one; the product Lexertl of an otok
+# output (OTOK_DIR above).
+if (NOT TARGET lexertl)
+    if (NOT DEFINED LEXERTL_HOME AND EXISTS ${SONIA_HOME}/third_party/lexertl14/include)
+        set (LEXERTL_HOME ${SONIA_HOME}/third_party/lexertl14)
+    endif()
+    add_library(lexertl INTERFACE)
+    if (DEFINED LEXERTL_HOME)
+        target_include_directories(lexertl INTERFACE ${LEXERTL_HOME}/include)
+    elseif (TARGET otok::Lexertl)
+        target_link_libraries(lexertl INTERFACE otok::Lexertl)
+    else()
+        message(FATAL_ERROR "annium-lang: no lexertl: give an otok output with it (-DOTOK_DIR=<dir>, otok.toml) or a "
+            "checkout of lexertl14 (-DLEXERTL_HOME=<dir>)")
+    endif()
+endif()
+
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/projects/cmake/annium)
 if (ANNIUM_BUILD_TESTS AND NOT BUILD_IOS)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/projects/cmake/annium_tests)

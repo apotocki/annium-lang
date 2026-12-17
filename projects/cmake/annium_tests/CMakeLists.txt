@@ -1,15 +1,13 @@
 include_directories(${ANNIUM_HOME}/src)
-include_directories(${DATAFORGE_HOME}/include)
-include_directories(${NUMETRON_HOME}/include)
-include_directories(${SONIA_HOME})
-include_directories(${THIRD_PARTY}/lexertl14/include)
 
 # Debug/Release specific definitions
 add_compile_definitions(AUTO_TEST_REGISTRATION SONIA_NO_PRIME_BUNDLE SONIA_PRIME_STATIC SONIA_NO_NET SONIA_NO_BOOKKEEPER SONIA_NO_TENGER)
 
 set (MODULE_NAME annium_tests)
 
-set (ANNIUM_TESTS_SOURCES
+# sonia-prime's core and the Boost.Test runner of its tests: compiled here from a checkout (SONIA_HOME), else the
+# products SoniaPrimeCore, SoniaPrimeTests and SoniaPrimeTestsMain of the otok output
+set (SONIA_TESTS_SOURCES
     ${SONIA_HOME}/applied/scoped_services.cpp
     ${SONIA_HOME}/applied/tests_external.cpp
     
@@ -51,35 +49,48 @@ set (ANNIUM_TESTS_SOURCES
     
     ${SONIA_HOME}/sonia/sal/posix_sal.cpp
     ${SONIA_HOME}/sonia/sys/posix/posix.cpp
-    ${ANNIUM_HOME}/tests/annium_test.cpp
 )
 
+# Boost.Test's static library brings a main of its own on Apple (Homebrew's): tests_main.cpp is not linked there
 if(NOT APPLE)
-    list(APPEND ANNIUM_TESTS_SOURCES
+    list(APPEND SONIA_TESTS_SOURCES
         ${SONIA_HOME}/applied/tests_main.cpp
     )
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    list(APPEND ANNIUM_TESTS_SOURCES
+    list(APPEND SONIA_TESTS_SOURCES
         ${SONIA_HOME}/sonia/sys/linux/signals.cpp
         ${SONIA_HOME}/sonia/sys/linux/linux_timer.cpp
         ${SONIA_HOME}/sonia/sys/linux/signals_api.cpp
     )
 elseif(APPLE)
-    list(APPEND ANNIUM_TESTS_SOURCES
+    list(APPEND SONIA_TESTS_SOURCES
         ${SONIA_HOME}/sonia/sys/macos/dispatch.cpp
     )
 endif()
 
+set (ANNIUM_TESTS_SOURCES ${ANNIUM_HOME}/tests/annium_test.cpp)
+if (DEFINED SONIA_HOME)
+    list(APPEND ANNIUM_TESTS_SOURCES ${SONIA_TESTS_SOURCES})
+endif()
+
 add_executable(${MODULE_NAME} ${ANNIUM_TESTS_SOURCES})
+
+if (NOT DEFINED SONIA_HOME)
+    # sonia-prime's package has no tests runner on Apple (its symbols would meet Boost.Test's in an app)
+    if (APPLE)
+        message(FATAL_ERROR "annium_tests on Apple compiles sonia-prime's tests runner from a checkout: give -DSONIA_HOME=<dir>")
+    endif()
+    target_link_libraries(${MODULE_NAME} PRIVATE otok::SoniaPrimeCore otok::SoniaPrimeTests otok::SoniaPrimeTestsMain)
+endif()
 
 if(APPLE)
     target_compile_options(${MODULE_NAME} PRIVATE -fblocks)
 endif()
 
 # Link annium library to tests
-target_link_libraries(${MODULE_NAME} PRIVATE annium numetron)
+target_link_libraries(${MODULE_NAME} PRIVATE annium numetron dataforge lexertl)
 
 # Link Boost libraries to tests
 target_link_libraries(${MODULE_NAME} PRIVATE 
@@ -103,5 +114,7 @@ if(MSVC)
     target_compile_options(${MODULE_NAME} PRIVATE /Zc:__cplusplus)
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     target_compile_options(${MODULE_NAME} PRIVATE -Wall -Wextra -pedantic -Wno-missing-field-initializers)
-    set_property(SOURCE ${SONIA_HOME}/sonia/sal/posix_sal.cpp APPEND PROPERTY COMPILE_OPTIONS "-Wno-maybe-uninitialized")
+    if (DEFINED SONIA_HOME)
+        set_property(SOURCE ${SONIA_HOME}/sonia/sal/posix_sal.cpp APPEND PROPERTY COMPILE_OPTIONS "-Wno-maybe-uninitialized")
+    endif()
 endif()

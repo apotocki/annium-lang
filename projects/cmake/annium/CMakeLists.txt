@@ -3,11 +3,6 @@ if (DEFINED COMMON_INCLUDE)
 endif()
 
 include_directories(${ANNIUM_HOME}/src)
-include_directories(${NUMETRON_HOME}/include)
-include_directories(${DATAFORGE_HOME}/include)
-include_directories(${SONIA_HOME})
-# sonia-prime's JSON parser (library/annium_json.cpp)
-include_directories(${SONIA_HOME}/third_party/lexertl14/include)
 
 # Debug/Release specific definitions
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -227,9 +222,10 @@ add_library(${LIBRARY_NAME} STATIC ${LIBRARY_SOURCES})
 target_sources(${LIBRARY_NAME} PRIVATE ${BOOTSTRAP_HPP})
 set_source_files_properties(${ANNIUM_SRC}/annium/annium.cpp PROPERTIES INCLUDE_DIRECTORIES ${ANNIUM_GENERATED_DIR})
 
-# The numetron headers must see the configuration the numetron library was built with
-# (NUMETRON_COMPILED, NUMETRON_BACKEND_ASM), which the `numetron` target exports.
-target_link_libraries(${LIBRARY_NAME} PUBLIC numetron)
+# numetron and dataforge (the top CMakeLists.txt: modules of the including build, checkouts or otok's packages). The
+# numetron headers must see the configuration the numetron library was built with (NUMETRON_COMPILED,
+# NUMETRON_BACKEND_ASM), which the `numetron` target exports.
+target_link_libraries(${LIBRARY_NAME} PUBLIC sonia-prime-headers numetron dataforge lexertl)
 
 if(NOT DO_NOT_LINK_BOOST_HEADERS)
 target_link_libraries(${LIBRARY_NAME} PRIVATE Boost::headers)

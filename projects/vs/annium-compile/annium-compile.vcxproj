@@ -22,55 +22,15 @@
        the libraries come from Directory.Build.targets: vcpkg_installed\ alone, Otok\ in PotoHEX. -->
   <ItemGroup>
     <ClCompile Include="..\..\..\tools\annium-compile\main.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\applied\scoped_services.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\algo\algorithm.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\algo\round_robin.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\barrier.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\condition_variable.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\context.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\context_shared.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\default_stack.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\fiber.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\future.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\mutex.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\postponer.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\fibers\scheduler.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\logger\logger.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sal\windows_sal.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\basic_service_factory.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\bundle.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\durable_type_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\environment.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\local_service_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\local_type_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\multimethod_registry.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\services.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\services_host.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\service_locator.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\services\singleton_locator.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sys\windows\thread_pool.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sys\windows\thread_pool_api.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\sys\windows\windows.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\assert_handler.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\file_persister.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\invocable.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\invocation.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\value_decoder.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\invocation\value_encoder.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\iterators\file_region_iterator.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\json\json_value.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\parsers\json\json_model.cpp" />
-    <ClCompile Include="$(SolutionDir)modules\sonia-prime\sonia\utility\mvvm\view_model.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(SolutionDir)modules\numetron\msvc\numetron.vcxproj">
-      <Project>{b3da4b02-589c-4f86-b8be-4cccd9faa17b}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\annium\annium.vcxproj">
       <Project>{3ddb116f-4c58-4e9b-9ae2-5590b2c3d562}</Project>
     </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <!-- numetron and dataforge of otok.toml: their defines (NUMETRON_COMPILED, NUMETRON_BACKEND_ASM) and the library -->
+    <OtokProducts>Numetron;DataForge;Lexertl;SoniaPrimeCore</OtokProducts>
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{52f50621-c0c7-4912-8d4f-68dd06d31bf3}</ProjectGuid>
@@ -122,7 +82,7 @@
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir)modules\sonia-prime;$(SolutionDir)modules\sonia-prime\third_party\lexertl14\include;$(SolutionDir)modules\dataforge\include;$(SolutionDir)modules\numetron\include;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\..\..\src;$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/bigobj /Zc:__cplusplus /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
@@ -132,20 +92,20 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;NUMETRON_COMPILED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;NUMETRON_COMPILED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <!-- the same configuration-dependent definitions the annium library is built with (SONIA_LANG_DEBUG changes its layouts) -->
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;_SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;SONIA_LANG_DEBUG;NUMETRON_COMPILED;NUMETRON_BACKEND_ASM;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;_SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;SONIA_LANG_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -155,7 +115,7 @@
     <ClCompile>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;_SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;NUMETRON_COMPILED;NUMETRON_BACKEND_ASM;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;_SILENCE_CXX23_DENORM_DEPRECATION_WARNING;_SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING;SONIA_PRIME_STATIC;SONIA_NO_PRIME_BUNDLE;BOOST_NO_USER_CONFIG;BOOST_ALL_DYN_LINK;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>

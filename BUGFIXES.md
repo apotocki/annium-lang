@@ -759,3 +759,17 @@ CMake builds of one working tree wrote the same file.
 on `annium.cpp`'s include path. Inside the build directory both names of the node agree. The new name keeps a stale
 `src/annium/bootstrap_code.generated.hpp` of an older working tree (git-ignored, so never removed by git) from shadowing
 the generated header, since `#include "..."` searches the includer's directory first.
+
+## The library didn't compile with clang on Linux: `nullptr_t` without `std::`
+
+**Files:** `src/annium/ast_terms.hpp`, `src/annium/errors.hpp`, `src/annium/errors/utility.hpp`,
+`src/annium/ast/expression_visitor.hpp`, `src/annium/functional/basic_fn_pattern.hpp`, `src/annium/functional/basic_fn_pattern.cpp`,
+`src/annium/functional/functional.hpp`, `src/annium/functional/pattern_matcher.cpp`, `src/annium/annium_environment.cpp`
+
+These files named `nullptr_t` unqualified. GCC's libstdc++ headers, MSVC's STL and libc++ happen to put it in the global
+namespace too, so GCC, MSVC and the Apple and Android builds accepted it; clang with libstdc++ on Linux does not
+(`unknown type name 'nullptr_t'`). Found by the `linux/clang` build of the otok recipe.
+
+**Fix:** `std::nullptr_t` everywhere. sonia-prime's headers (`sonia/utility/functional/hash.hpp`, `invocation.hpp`,
+`event_emitter.hpp`) had the same and are fixed in sonia-prime; numetron's `config/cmath.hpp` defined its GCC 13
+`std::logl`/`std::powl` shim for clang too (clang defines `__GNUC__` as 4), and is fixed in numetron.
