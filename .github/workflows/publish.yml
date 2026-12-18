@@ -3,8 +3,8 @@
 # index's entries name (never delete it or force-push it), with their version, revision and source commit:
 #
 #   plan     the next recipes (tools/bump-recipes.py): a new version when the library (src/, projects/cmake/annium/,
-#            tools/annium-compile/, the license) or VERSION changed since the published commit, else a new revision of
-#            each recipe changed, else nothing; one per push, of its last commit
+#            tools/annium-compile/, the license) or recipe/VERSION changed since the published commit, else a new
+#            revision of each recipe changed, else nothing; one per push, of its last commit
 #   tests    msvc-tests.yml at the pushed commit (Linux and Apple: the builds of the recipes below)
 #   build    the next recipes built as a publication builds them (otok publish --dry-run --working-tree), on a runner
 #            of their build machines
@@ -13,9 +13,11 @@
 #   publish  otok publish of each recipe from otok-recipes, on its runner: a pull request of the index for what is new,
 #            merged by the index's CI itself (an index maintainer's pull request)
 #
-# VERSION holds MAJOR.MINOR: unchanged, a new version raises the published PATCH; changed, the version is VERSION.0. A
-# push whose last commit says [no publish] is tested, not published. workflow_dispatch runs it for the head of main and
-# publishes what otok-recipes holds even with nothing new (what failed to publish). Runs wait for each other; of those
+# recipe/VERSION holds MAJOR.MINOR: unchanged, a new version raises the published PATCH; changed, the version is
+# VERSION.0. It is not at the root: annium-compile.vcxproj takes the root as an include directory, where a file VERSION
+# would stand for <version> (file names of Windows ignore case). A push whose last commit says [no publish] is tested,
+# not published. workflow_dispatch runs it for the head of main and publishes what otok-recipes holds even with
+# nothing new (what failed to publish). Runs wait for each other; of those
 # waiting, only the newest runs.
 #
 # Set up in the repository's settings: an environment `otok-publish` (deployment branches: main) with the secret
@@ -77,7 +79,7 @@ jobs:
               init=true
               head=
           fi
-          python3 tools/bump-recipes.py next --published published/recipe --recipes recipe --version-file VERSION \
+          python3 tools/bump-recipes.py next --published published/recipe --recipes recipe --version-file recipe/VERSION \
               --commit "$GITHUB_SHA" --out next/recipe | tee plan.txt
           bump=$(sed -n 's/^bump=//p' plan.txt)
           publish=false
