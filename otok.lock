@@ -70,6 +70,21 @@ source = { git = "https://github.com/apotocki/numetron", commit = "af2fb88c08fce
 license = "MIT AND BSL-1.0"
 tool-dependencies = ["cmake@4.5.1", "ninja@1.13.2"]
 
+[[package]]
+library = "sonia-prime"
+target = "windows"
+build-on = ["windows/msvc"]
+recipe = "apotocki/sonia-prime"
+variant = "windows"
+version = "0.1.1"
+revision = 1
+recipe-source = { git = "https://github.com/apotocki/sonia-prime", commit = "34f392088dd1e8d49d1d88609adb442089360803", path = "recipe/windows" }
+recipe-sha256 = "a429c2b0f5d55d7d6a03a6b454883b1e7836e0c30255b09e980f69ce03ecbabe"
+source = { git = "https://github.com/apotocki/sonia-prime", commit = "2c76208864610af88fb853c002a1f2b72133fa80" }
+license = "GPL-3.0-only"
+dependencies = ["boost", "dataforge", "lexertl", "numetron"]
+tool-dependencies = ["cmake@4.5.1", "ninja@1.13.2"]
+
 [[tool-package]]
 library = "bison"
 build-on = ["windows/msvc"]
@@ -108,19 +123,6 @@ recipe-sha256 = "ecb392d7ef38d205cffe9c315251a477df40ac0124b62552768a3c1a89ce45f
 source = { url = "https://github.com/westes/flex/releases/download/v2.7.14/flex-2.7.14.tar.gz", sha256 = "54dac3d7ae3852a0eb863e28beb14d7e9125b53c830dd4d60b1e5b42c62d9acc" }
 license = "BSD-3-Clause-flex AND GPL-3.0-or-later AND BSD-3-Clause WITH PCRE2-exception"
 tool-dependencies = ["m4@1.4.21", "make@4.4.1", "pcre2@10.49"]
-
-[[tool-package]]
-library = "llvm"
-build-on = ["windows/msvc"]
-recipe = "apotocki/llvm"
-variant = "windows"
-version = "22.1.8"
-revision = 1
-recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "583f45255e43e39d7fce3a9978326aaf081f16a7", path = "recipes/llvm/22.1/windows" }
-recipe-sha256 = "42149114b3fe9eaccae8e2eb28afc9e8ca59e7f476711509b68abadc3d58bf96"
-source = { url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz", sha256 = "922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888" }
-resources = [{ name = "windows_arm64", url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/clang+llvm-22.1.8-aarch64-pc-windows-msvc.tar.xz", sha256 = "de718c58ebbc5f61d58c17b90457fcf42983bc2c4a4aba3e010d108713bfd7f1" }, { name = "windows_x86_64", url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc.tar.xz", sha256 = "d96c2cc1736f4eb7fa43cb9bbdf56d93551a9ae0a9aadb9c99c3c3b2b712a234" }]
-license = "Apache-2.0 WITH LLVM-exception"
 
 [[tool-package]]
 library = "m4"
@@ -186,16 +188,3 @@ recipe-sha256 = "1e60b1c9bee7aa70c0cddd03536a69212a7c76261149511ed000834598d651c
 source = { url = "https://www.python.org/ftp/python/3.15.2/Python-3.15.2.tar.xz", sha256 = "8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de" }
 resources = [{ name = "windows_arm64", url = "https://www.python.org/ftp/python/3.15.2/python-3.15.2-embed-arm64.zip", sha256 = "089eae5e8aba8284c2ce59df008c1dc915af46fd9e8b1227e3a7f315211567c9" }, { name = "windows_x86_64", url = "https://www.python.org/ftp/python/3.15.2/python-3.15.2-embed-amd64.zip", sha256 = "d012f3aa29cf07436dae8aea1fec0fd195c2612a0b059b1f915ae0afb9ad1f62" }]
 license = "PSF-2.0"
-
-[[tool-package]]
-library = "uv"
-build-on = ["windows/msvc"]
-recipe = "apotocki/uv"
-variant = "windows"
-version = "0.13.9"
-revision = 1
-recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "d38dd9aaf0d5e53879fbba34c4b219ec2db01aab", path = "recipes/uv/0.13/windows" }
-recipe-sha256 = "b090549c1315d925e1340c1d93fa36315c5500e674c80e93e59dccc665469900"
-source = { url = "https://github.com/astral-sh/uv/releases/download/0.13.9/source.tar.gz", sha256 = "9ff3b8467058929c25c6be93805dd14f1ba7f35013edc8146643af0b015231c5" }
-resources = [{ name = "windows_arm64", url = "https://github.com/astral-sh/uv/releases/download/0.13.9/uv-aarch64-pc-windows-msvc.zip", sha256 = "72eed595983a4d7d22d79f21065b0f4479cc7e5c7a89104bb410c8f47559a878" }, { name = "windows_x86_64", url = "https://github.com/astral-sh/uv/releases/download/0.13.9/uv-x86_64-pc-windows-msvc.zip", sha256 = "edd61f7f5728a56cc62455386661860bdfc7bab65872f39b0c25bdcc1d8e1beb" }]
-license = "MIT OR Apache-2.0"
