@@ -1,5 +1,5 @@
 # annium for otok (build.lua runs it from the recipe's directory, the checkout as ANNIUM_SOURCE): the static library
-# annium through annium-lang's own projects/cmake/annium, and in the tool slice the program annium-compile, linked
+# annium through annium-lang's own projects/cmake/annium, and in the tool slice the program anniumc, linked
 # with the core of sonia-prime. The headers of the dependencies come from build.lua (OTOK_DEPENDENCY_INCLUDES), their
 # defines through the toolchain's flags. The same file in recipe/windows, recipe/linux, recipe/android and
 # recipe/apple: keep them identical.
@@ -38,23 +38,23 @@ endif()
 add_subdirectory(${ANNIUM_HOME}/projects/cmake/annium annium)
 install(TARGETS annium ARCHIVE DESTINATION lib)
 
-# the tool slice: annium-compile, with the libraries of the dependencies by their paths (build.lua)
+# the tool slice: anniumc, with the libraries of the dependencies by their paths (build.lua)
 if (ANNIUM_COMPILE)
-    add_executable(annium-compile ${ANNIUM_HOME}/tools/annium-compile/main.cpp)
-    target_include_directories(annium-compile PRIVATE ${ANNIUM_HOME}/src)
+    add_executable(anniumc ${ANNIUM_HOME}/tools/anniumc/main.cpp)
+    target_include_directories(anniumc PRIVATE ${ANNIUM_HOME}/src)
     if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR (UNIX AND NOT APPLE))
         set(_libraries -Wl,--start-group ${OTOK_DEPENDENCY_LIBRARIES} -Wl,--end-group)
     else()
         set(_libraries ${OTOK_DEPENDENCY_LIBRARIES})
     endif()
-    target_link_libraries(annium-compile PRIVATE annium ${_libraries})
+    target_link_libraries(anniumc PRIVATE annium ${_libraries})
     if (WIN32)
         # WaitOnAddress of Boost.Log
-        target_link_libraries(annium-compile PRIVATE synchronization)
+        target_link_libraries(anniumc PRIVATE synchronization)
     elseif (APPLE)
-        target_compile_options(annium-compile PRIVATE -fblocks)
+        target_compile_options(anniumc PRIVATE -fblocks)
     else()
-        target_link_libraries(annium-compile PRIVATE pthread dl rt)
+        target_link_libraries(anniumc PRIVATE pthread dl rt)
     endif()
-    install(TARGETS annium-compile RUNTIME DESTINATION bin)
+    install(TARGETS anniumc RUNTIME DESTINATION bin)
 endif()

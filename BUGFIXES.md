@@ -751,7 +751,7 @@ Both builds wrote the generated header (then `bootstrap_code.generated.hpp`) int
 directory. With Ninja and MSVC the header had two ninja nodes: CMake names the custom command's output by its absolute
 path, while the `/showIncludes` dependency of `annium.cpp.obj` is stored relative to the build directory. The objects
 got only an order-only edge from `target_sources`, so the run that regenerated the header did not recompile
-`annium.cpp`: the built `annium-compile` embedded the previous bootstrap until the next build. Besides, the MSBuild and
+`annium.cpp`: the built `anniumc` embedded the previous bootstrap until the next build. Besides, the MSBuild and
 CMake builds of one working tree wrote the same file.
 
 **Fix:** the header, now `annium_bootstrap.generated.hpp`, is generated into the build directory like the parser:

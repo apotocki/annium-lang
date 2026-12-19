@@ -27,9 +27,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-# what annium's recipes build and ship: the sources and headers, the CMake project of the library, annium-compile,
+# what annium's recipes build and ship: the sources and headers, the CMake project of the library, anniumc,
 # the license file
-LIBRARY_PATHS = ['src', 'projects/cmake/annium', 'tools/annium-compile', 'LICENSE']
+LIBRARY_PATHS = ['src', 'projects/cmake/annium', 'tools/anniumc', 'LICENSE']
 
 SECTION = re.compile(r'^\s*\[([^\[\]]+)\]\s*(#.*)?$')
 FIELDS = {

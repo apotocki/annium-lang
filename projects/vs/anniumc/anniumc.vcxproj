@@ -21,7 +21,7 @@
   <!-- $(SolutionDir) is the root with modules\ and third_party\: annium.slnx's or PotoHEX.slnx's. The directories of
        the libraries come from Directory.Build.targets: vcpkg_installed\ alone, Otok\ in PotoHEX. -->
   <ItemGroup>
-    <ClCompile Include="..\..\..\tools\annium-compile\main.cpp" />
+    <ClCompile Include="..\..\..\tools\anniumc\main.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\annium\annium.vcxproj">
@@ -34,7 +34,7 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{52f50621-c0c7-4912-8d4f-68dd06d31bf3}</ProjectGuid>
-    <RootNamespace>annium_compile</RootNamespace>
+    <RootNamespace>anniumc</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />

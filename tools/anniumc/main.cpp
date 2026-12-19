@@ -1,10 +1,10 @@
 //  Annium programming language (c) 2025 by Alexander Pototskiy
 //  Annium is licensed under the terms of the MIT License.
 
-// annium-compile: compiles annium sources into precompiled images (.annc, see annium/vm/image.hpp).
+// anniumc: compiles annium sources into precompiled images (.annc, see annium/vm/image.hpp).
 //
-// Usage: annium-compile [--strip] <source.ann> <image.annc> [<source.ann> <image.annc> ...]
-//        annium-compile --versions
+// Usage: anniumc [--strip] <source.ann> <image.annc> [<source.ann> <image.annc> ...]
+//        anniumc --versions
 //
 // Each source is compiled in its own language instance without a host, so a consteval expression
 // that needs the host fails the compilation. Any error stops the tool with exit code 1.
@@ -36,7 +36,7 @@ namespace {
 // both go to a scratch directory, the log shows warnings and errors on the console only.
 std::string prepare_services_configuration()
 {
-    fs::path workdir = fs::temp_directory_path() / "annium-compile";
+    fs::path workdir = fs::temp_directory_path() / "anniumc";
     fs::create_directories(workdir);
 
     fs::path logconf = workdir / "log.conf";
@@ -68,8 +68,8 @@ int main(int argc, char const* argv[])
     if (strip) ++first;
 
     if (argc - first < 2 || (argc - first) % 2) {
-        std::cerr << "usage: annium-compile [--strip] <source.ann> <image.annc> [<source.ann> <image.annc> ...]\n"
-                     "       annium-compile --versions\n";
+        std::cerr << "usage: anniumc [--strip] <source.ann> <image.annc> [<source.ann> <image.annc> ...]\n"
+                     "       anniumc --versions\n";
         return 2;
     }
 
@@ -83,7 +83,7 @@ int main(int argc, char const* argv[])
             std::cout << src.generic_string() << " -> " << image.generic_string() << "\n";
         }
     } catch (std::exception const& e) {
-        std::cerr << "annium-compile: " << e.what() << "\n";
+        std::cerr << "anniumc: " << e.what() << "\n";
         return 1;
     }
     return 0;

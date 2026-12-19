@@ -3,7 +3,7 @@
 # index's entries name (never delete it or force-push it), with their version, revision and source commit:
 #
 #   plan     the next recipes (tools/bump-recipes.py): a new version when the library (src/, projects/cmake/annium/,
-#            tools/annium-compile/, the license) or recipe/VERSION changed since the published commit, else a new
+#            tools/anniumc/, the license) or recipe/VERSION changed since the published commit, else a new
 #            revision of each recipe changed, else nothing; one per push, of its last commit
 #   tests    msvc-tests.yml at the pushed commit (Linux and Apple: the builds of the recipes below)
 #   build    the next recipes built as a publication builds them (otok publish --dry-run --working-tree), on a runner
@@ -14,7 +14,7 @@
 #            merged by the index's CI itself (an index maintainer's pull request)
 #
 # recipe/VERSION holds MAJOR.MINOR: unchanged, a new version raises the published PATCH; changed, the version is
-# VERSION.0. It is not at the root: annium-compile.vcxproj takes the root as an include directory, where a file VERSION
+# VERSION.0. It is not at the root: anniumc.vcxproj takes the root as an include directory, where a file VERSION
 # would stand for <version> (file names of Windows ignore case). A push whose last commit says [no publish] is tested,
 # not published. workflow_dispatch runs it for the head of main and publishes what otok-recipes holds even with
 # nothing new (what failed to publish). Runs wait for each other; of those
