@@ -29,9 +29,12 @@ cxxflags = ["-DBOOST_SPIRIT_THREADSAFE", "-DBOOST_USE_WINAPI_VERSION=0x0602"]
 # add to otok.dev.toml (not committed):
 #   [deps.sonia-prime]
 #   source = "../sonia-prime"
+# Static (SONIA_PRIME_STATIC of the projects), chosen: its Windows recipe also builds sonia-prime.dll (the dynamic
+# linkage, as PotoHEX takes it), which the target's linkage would choose
 [deps.sonia-prime]
 recipe = "apotocki/sonia-prime"
 version = "~> 0.1.1"
+linkage = "static"
 
 # numetron and dataforge, which annium and sonia-prime include (the product Numetron, with NUMETRON_COMPILED and
 # NUMETRON_BACKEND_ASM, and DataForge in OtokProducts of the projects). numetron is static only; dataforge is

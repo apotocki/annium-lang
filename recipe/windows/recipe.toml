@@ -71,5 +71,7 @@ bison = { version = ">= 3.8", default-recipe = "apotocki/bison" }
 name = "Annium"
 libraries = ["annium"]
 link = { runtime = "c++" }
-# what the headers must know: sonia-prime's API is static (SONIA_PRIME_API of sonia/prime_config.hpp)
-defines = ["SONIA_PRIME_STATIC"]
+# no defines of sonia-prime's: whether its API is static (SONIA_PRIME_STATIC of sonia/prime_config.hpp) is told by its
+# product SoniaPrimeCore, which the consumer links beside; with sonia-prime.dll (its dynamic linkage) a consumer's
+# SONIA_PRIME_API imports from it. annium's library itself is compiled with the static API (CMakeLists.txt), whose
+# calls the DLL's import library resolves.
