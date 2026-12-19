@@ -1,6 +1,6 @@
 -- annium through the recipe's CMakeLists.txt (from the recipe's directory, with the checkout as ANNIUM_SOURCE): the
 -- static library and its headers (src/annium/, src/sonia/mvvm/) in every slice; in the tool slice also the program
--- annium-compile, linked with the core of sonia-prime (its product SoniaPrimeCore: sonia-prime without headers-only)
+-- anniumc, linked with the core of sonia-prime (its product SoniaPrimeCore: sonia-prime without headers-only)
 -- and every library of Boost and numetron. The same file in recipe/windows, recipe/linux, recipe/android and
 -- recipe/apple: keep them identical.
 
@@ -21,7 +21,7 @@ function build(slice, options, deps)
     if slice.is_tool then
         local core = deps["sonia-prime"].libraries["sonia-prime"]
         if not core then
-            error("annium: annium-compile links the core of sonia-prime: build it without headers-only for the tools")
+            error("annium: anniumc links the core of sonia-prime: build it without headers-only for the tools")
         end
         table.insert(libraries, core)
         for _, name in ipairs({ "numetron", "boost" }) do
@@ -52,7 +52,7 @@ function build(slice, options, deps)
     }
     if slice.is_tool then
         local suffix = slice.os == "windows" and ".exe" or ""
-        result.programs = { ["annium-compile"] = p .. "/bin/annium-compile" .. suffix }
+        result.programs = { ["anniumc"] = p .. "/bin/anniumc" .. suffix }
     end
     return result
 end
