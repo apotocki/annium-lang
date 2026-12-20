@@ -39,6 +39,7 @@ function build(slice, options, deps)
         OTOK_DEPENDENCY_INCLUDES = table.concat(includes, ";"),
         OTOK_DEPENDENCY_LIBRARIES = table.concat(libraries, ";"),
         ANNIUM_COMPILE = slice.is_tool,
+        ANNIUM_BOOST_DYNAMIC = deps.boost.linkage == "dynamic",
         BISON_EXECUTABLE = slice.toolchains.bison,
         FLEX_EXECUTABLE = slice.toolchains.flex,
         CMAKE_POSITION_INDEPENDENT_CODE = slice.os ~= "windows",

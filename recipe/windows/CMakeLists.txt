@@ -26,6 +26,11 @@ add_library(sonia-prime-headers INTERFACE)
 add_library(Boost::headers INTERFACE IMPORTED)
 
 add_compile_definitions(SONIA_PRIME_STATIC SONIA_NO_PRIME_BUNDLE)
+# Boost's DLLs and shared libraries: their names and namespaces differ from the static ones' (Boost.Log's v2_mt against
+# v2s_mt), so annium must be compiled for the Boost its consumer links (build.lua: ANNIUM_BOOST_DYNAMIC), as sonia-prime
+if (ANNIUM_BOOST_DYNAMIC)
+    add_compile_definitions(BOOST_ALL_DYN_LINK)
+endif()
 if (MSVC)
     # Boost's libraries are the consumer's to link (the products of its recipe), not auto-linked by name
     add_compile_definitions(BOOST_NO_USER_CONFIG BOOST_ALL_NO_LIB _SILENCE_CXX23_DENORM_DEPRECATION_WARNING
