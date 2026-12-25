@@ -34,7 +34,7 @@ std::ostream& entity::print_to(std::ostream& os, environment const&) const
 std::ostream& signatured_entity::print_to(std::ostream& os, environment const& e) const
 {
     entity_signature const& sgn = *signature();
-    if (sgn.result->entity_id() == e.get(builtin_eid::typename_)) {
+    if (sgn.result && sgn.result->entity_id() == e.get(builtin_eid::typename_)) {
         os << "typename "sv;
     }
     return os << e.print(sgn);

@@ -803,3 +803,14 @@ requires a manual `concat`, carry `branches_expressions` and `temporaries` as we
 
 `syntax_expression_result::is_const_result` had no initializer either, and `functional::find` moved an uninitialized one
 (harmless, reported by UBSan); it is `false` by default now.
+
+## Printing an entity whose signature has no result read an empty `optional`
+
+**File:** `src/annium/annium_semantic.cpp` (`signatured_entity::print_to`)
+
+`print_to` compared `sgn.result->entity_id()` with `typename` without checking that there is a result. The entity of
+`typename` itself has none (it is the type of types), and it is the first one the environment creates. A debug build
+prints each new entity for its `debug_name`, so with the assertions of libstdc++ (on by default without optimization)
+it aborted in the constructor of `environment`, before any script. In other builds it was a silent undefined behavior.
+
+**Fix:** `sgn.result` is checked first, as `environment::print_to(entity_signature)` does.
