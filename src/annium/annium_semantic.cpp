@@ -5,6 +5,8 @@
 #include "semantic.hpp"
 
 #include <algorithm>
+#include <unordered_map>
+#include <vector>
 
 #include "ast/fn_compiler_context.hpp"
 #include "annium/environment.hpp"
@@ -54,6 +56,20 @@ void append_semantic_result_to_branch(semantic::expression_list_t& el, syntax_ex
     dest_branch = el.concat(dest_branch, src.expressions);
 }
 
+void append_semantic_result_to_lazy_branch(environment& e, semantic::expression_list_t& el, syntax_expression_result& src, syntax_expression_result& dest, semantic::expression_span& dest_branch)
+{
+    semantic::expression_span init;
+    for (auto& [var, var_init] : src.temporaries) {
+        if (!var_init) continue; // already only reserved
+        init = el.concat(init, var_init);
+        var_init = {};
+        e.push_back_expression(el, init, semantic::set_local_variable::create(var));
+        e.push_back_expression(el, init, semantic::truncate_values{ .count = 1, .keep_back = 0 });
+    }
+    src.expressions = el.concat(init, src.expressions);
+    append_semantic_result_to_branch(el, src, dest, dest_branch);
+}
+
 void append_branch_semantic_result(semantic::expression_list_t& el, syntax_expression_result& src, syntax_expression_result& dest)
 {
     dest.branches_expressions = el.concat(dest.branches_expressions, src.branches_expressions);
@@ -64,6 +80,76 @@ void append_branch_semantic_result(semantic::expression_list_t& el, syntax_expre
 
 
 namespace semantic {
+
+// Copies the spans of one syntax_expression_result. Statements with branches (conditional_t, switch_t, ...) only point to
+// their branches, whose entries belong to the branches_expressions of the same result: after all spans are copied,
+// relink() turns these pointers from the entries of the source to their copies.
+class expression_copier
+{
+    managed_expression_list& dest_;
+    std::unordered_map<expression_entry const*, expression_entry*> copies_;
+    std::vector<expression_entry*> parents_; // copies that have branches
+
+    template <typename FT>
+    static void for_each_branch(expression& e, FT const& ft)
+    {
+        std::visit([&ft]<typename T>(T& v) {
+            if constexpr (std::is_same_v<T, expression_span>) {
+                ft(v);
+            } else if constexpr (std::is_same_v<T, conditional_t>) {
+                ft(v.true_branch); ft(v.false_branch);
+            } else if constexpr (std::is_same_v<T, switch_t>) {
+                for (expression_span& branch : v.branches) ft(branch);
+            } else if constexpr (std::is_same_v<T, not_empty_condition_t>) {
+                ft(v.branch);
+            } else if constexpr (std::is_same_v<T, loop_scope_t>) {
+                ft(v.branch); ft(v.continue_branch);
+            } else if constexpr (std::is_same_v<T, return_statement>) {
+                ft(v.scope_deconstruction);
+            } else if constexpr (std::is_same_v<T, yield_statement>) {
+                ft(v.result);
+            }
+        }, e);
+    }
+
+public:
+    inline explicit expression_copier(managed_expression_list& dest) noexcept : dest_{ dest } {}
+
+    expression_span copy(expression_span src)
+    {
+        expression_span result;
+        if (!src) return result;
+        for (expression_entry* e = src.first;; e = static_cast<expression_entry*>(expression_list_t::next(*e))) {
+            dest_.manager()->push_back_expression(dest_, expression{ e->value });
+            expression_entry* copied = static_cast<expression_entry*>(&dest_.back_entry());
+            if (!result.first) result.first = copied;
+            result.second = copied;
+            copies_.insert_or_assign(e, copied);
+            bool has_branches = false;
+            for_each_branch(copied->value, [&has_branches](expression_span const& sp) { has_branches = has_branches || sp; });
+            if (has_branches) parents_.push_back(copied);
+            if (e == src.second) break;
+        }
+        return result;
+    }
+
+    // `branches` is the copy of branches_expressions
+    void relink(expression_span& branches)
+    {
+        for (size_t i = 0; i < parents_.size(); ++i) { // parents_ can grow
+            for_each_branch(parents_[i]->value, [this, &branches](expression_span& sp) {
+                if (!sp) return;
+                auto first = copies_.find(sp.first), second = copies_.find(sp.second);
+                if (first != copies_.end() && second != copies_.end()) {
+                    sp = expression_span{ first->second, second->second };
+                } else { // a branch that isn't listed in branches_expressions
+                    sp = copy(sp);
+                    branches = dest_.concat(branches, sp);
+                }
+            });
+        }
+    }
+};
 
 class managed_expression_result
 {
@@ -91,13 +177,22 @@ public:
 
     managed_expression_result(managed_expression_result const& rhs)
         : store_el{ *rhs.store_el.manager() }
-        , branches_expressions{ store_el.deep_copy(rhs.branches_expressions) }
-        , expressions{ store_el.deep_copy(rhs.expressions) }
     {
-        temporaries.reserve(rhs.temporaries.size());
-        for (auto const& tmp : rhs.temporaries) {
-            temporaries.emplace_back(std::tuple{ get<0>(tmp), store_el.deep_copy(get<1>(tmp)) });
+        copy_expressions(rhs, store_el, *this);
+    }
+
+    // copies the expressions of `src` to `dest_el` and sets the spans of `dest` to them
+    template <typename ResultT>
+    static void copy_expressions(managed_expression_result const& src, managed_expression_list& dest_el, ResultT& dest)
+    {
+        expression_copier copier{ dest_el };
+        dest.branches_expressions = copier.copy(src.branches_expressions);
+        dest.temporaries.reserve(src.temporaries.size());
+        for (auto const& [var, init] : src.temporaries) {
+            dest.temporaries.emplace_back(var, copier.copy(init));
         }
+        dest.expressions = copier.copy(src.expressions);
+        copier.relink(dest.branches_expressions);
     }
 };
 
@@ -165,16 +260,8 @@ syntax_expression_result retrieve_indirect(environment&e, semantic::expression_l
     };
     semantic::managed_expression_list tmp_el{ e };
     semantic::managed_expression_result const& mer = **pel;
-    result.branches_expressions = tmp_el.deep_copy(mer.branches_expressions);
-    el.splice_back(tmp_el, result.branches_expressions);
-    result.temporaries.reserve(mer.temporaries.size());
-    for (auto const& tmp : mer.temporaries) {
-        result.temporaries.emplace_back(std::tuple{ get<0>(tmp), tmp_el.deep_copy(get<1>(tmp)) });
-        el.splice_back(tmp_el, get<1>(result.temporaries.back()));
-    }
-    result.expressions = tmp_el.deep_copy(mer.expressions);
-    el.splice_back(tmp_el, result.expressions);
-    BOOST_ASSERT(tmp_el.empty());
+    semantic::managed_expression_result::copy_expressions(mer, tmp_el, result);
+    el.splice_back(tmp_el);
     return result;
 }
 
@@ -191,16 +278,8 @@ syntax_expression_result retrieve_indirect(environment&e, semantic::expression_l
     };
     semantic::managed_expression_list tmp_el{ e };
     semantic::managed_expression_result const& mer = **pel;
-    result.branches_expressions = tmp_el.deep_copy(mer.branches_expressions);
-    el.splice_back(tmp_el, result.branches_expressions);
-    result.temporaries.reserve(mer.temporaries.size());
-    for (auto const& tmp : mer.temporaries) {
-        result.temporaries.emplace_back(std::tuple{ get<0>(tmp), tmp_el.deep_copy(get<1>(tmp)) });
-        el.splice_back(tmp_el, get<1>(result.temporaries.back()));
-    }
-    result.expressions = tmp_el.deep_copy(mer.expressions);
-    el.splice_back(tmp_el, result.expressions);
-    BOOST_ASSERT(tmp_el.empty());
+    semantic::managed_expression_result::copy_expressions(mer, tmp_el, result);
+    el.splice_back(tmp_el);
     return result;
 }
 

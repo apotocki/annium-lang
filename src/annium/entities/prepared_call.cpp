@@ -58,6 +58,7 @@ local_variable prepared_call::new_temporary(environment& e, identifier name, ent
 
 void prepared_call::export_auxiliaries(syntax_expression_result& ser)
 {
+    ser.branches_expressions = expressions.concat(ser.branches_expressions, arguments_auxiliary_branches);
     ser.expressions = expressions.concat(ser.expressions, arguments_auxiliary_expressions);
     for(auto& [name, plv, el] : temporaries) {
         ser.temporaries.emplace_back(/*name,*/ std::move(plv), el);
@@ -153,7 +154,11 @@ error_storage prepared_call::prepare()
             tuple_name = e.new_identifier();
             semantic::expression_span reserve_expression;
             e.push_back_expression(expressions, reserve_expression, semantic::push_value{ smart_blob{} });
+            for (auto& [var, var_init] : ser.temporaries) {
+                temporaries.emplace_back(identifier{}, var, var_init);
+            }
             local_variable tuple_object_var = new_temporary(e, tuple_name, ser.type(), reserve_expression);
+            arguments_auxiliary_branches = expressions.concat(arguments_auxiliary_branches, ser.branches_expressions);
             arguments_auxiliary_expressions = expressions.concat(arguments_auxiliary_expressions, ser.expressions);
             e.push_back_expression(expressions, arguments_auxiliary_expressions, semantic::set_local_variable::create(tuple_object_var));
             e.push_back_expression(expressions, arguments_auxiliary_expressions, semantic::truncate_values{ 1, 0 });

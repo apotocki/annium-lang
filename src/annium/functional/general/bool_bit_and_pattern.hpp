@@ -10,7 +10,7 @@ namespace annium {
 // Handles bitwise AND ('&') between two bool operands. bool isn't itself numeric (see
 // numeric_promotion.hpp's is_numeric_eid/is_integral_kind_eid), so this is a separate, much
 // simpler pattern from numeric_literal_bit_and_pattern: no widening, no promotion, both operands
-// are always exactly bool. Unlike bootstrap.ann's short-circuiting __and (the '&&' operator),
+// are always exactly bool. Unlike the short-circuiting __and (the '&&' operator, logical_and_or_pattern.hpp),
 // both operands are always evaluated -- '&' just runs `logical_not`'s sibling boolean-op family
 // at runtime via the __bit_and_bool extern.
 class bool_bit_and_pattern : public functional::pattern

@@ -210,12 +210,6 @@ A tuple-element reference (`ref(of: E)` from `t.0`, see `RESOLVED.md`'s `ref(T)`
 
 **Why deferred:** a language-wide semantic change; the apps embedding Annium need the current behavior stable for now. Until then, `ANNIUM_SYNTAX.md`'s iterator section tells script authors how to stay on the safe side.
 
-## `&&` / `||` evaluate both operands
-
-**Problem:** `a && b` / `a || b` are calls of `bootstrap.ann`'s `inline fn __and($LHS, $RHS)` / `__or`, whose arguments are evaluated before the call: no short-circuit. `i < size(a) && a[i] == x` indexes past the end when `i == size(a)` (`index out of range`). The native short-circuit lowering, `base_expression_visitor::do_logic_and`, is written but disabled (`#if 0`); the operators dispatch to `builtin_qnid::logical_and`/`logical_or` instead. They also yield a union when the operands' types differ.
-
-**Proposed direction:** lower `&&`/`||` as conditionals (the right operand compiled into the branch that needs it), either by finishing `do_logic_and`/`do_logic_or` or by a lazy-argument form for inline functions. Until then scripts guard an index with a separate `if` (`ANNIUM_SYNTAX.md`'s iterator section).
-
 ## 32-bit Android ABIs in the otok recipes
 
 The Android recipes of annium and sonia-prime (`recipe/android/recipe.toml`) build `arm64-v8a` and `x86_64` only. On

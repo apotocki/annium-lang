@@ -20,32 +20,7 @@ inline fn assert_not_equal(_, _, location: string = __call_location) -> () {
 // LOGICAL
 inline fn not_equal(_, _) => !($0 == $1);
 
-inline fn __or($LHS, $RHS) {
-	if $LHS {
-		return $LHS;
-	} else {
-		return $RHS;
-	}
-}
-
-inline fn __or(~union(...), $RHS) => apply(to: $0, visitor: fn[$RHS]($x) => __or($x, $RHS));
-
-inline fn __and($LHS, $RHS) {
-	if $LHS {
-		return $RHS;
-	} else {
-		return false;//$LHS;
-	}
-}
-/*
-inline fn __and($LHS: bool, $RHS) {
-	if $LHS {
-		return $RHS;
-	} else {
-		return false;
-	}
-}
-*/
+// __and (&&) and __or (||) are native, their right operand is lazy: functional/general/logical_and_or_pattern.hpp
 
 // consts
 inline fn ::get(self: typename bool, property: consteval .min) -> bool => false;

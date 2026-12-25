@@ -68,7 +68,7 @@ string_concat_pattern::apply(fn_compiler_context& ctx, semantic::expression_list
                 ++concat_runtime_arg_count;
                 concat_stream.str(""); // Clear the stream
             }
-            result.expressions = el.concat(result.expressions, er.expressions);
+            append_semantic_result(el, er, result);
             ++concat_runtime_arg_count;
         }
     }

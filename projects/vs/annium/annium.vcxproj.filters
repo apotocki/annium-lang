@@ -273,6 +273,9 @@
     <ClCompile Include="..\..\..\src\annium\functional\general\bool_bit_and_pattern.cpp">
       <Filter>annium\functional\general</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\src\annium\functional\general\logical_and_or_pattern.cpp">
+      <Filter>annium\functional\general</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\src\annium\functional\general\bool_bit_or_pattern.cpp">
       <Filter>annium\functional\general</Filter>
     </ClCompile>
@@ -687,6 +690,9 @@
       <Filter>annium\functional\general</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\src\annium\functional\general\bool_bit_and_pattern.hpp">
+      <Filter>annium\functional\general</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\functional\general\logical_and_or_pattern.hpp">
       <Filter>annium\functional\general</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\src\annium\functional\general\bool_bit_or_pattern.hpp">

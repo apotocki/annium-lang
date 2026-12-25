@@ -277,6 +277,7 @@ tuple_equal_pattern::apply(fn_compiler_context& ctx, semantic::expression_list_t
         // Store the rhs tuple variable as a temp local variable
         env.push_back_expression(el, rhs_er.expressions, semantic::set_local_variable::create(*rhs_tuple_var));
         env.push_back_expression(el, rhs_er.expressions, semantic::truncate_values{ 1, false });
+        result.branches_expressions = el.concat(rhs_er.branches_expressions, result.branches_expressions);
         result.expressions = el.concat(rhs_er.expressions, result.expressions);
     }
 
@@ -289,6 +290,7 @@ tuple_equal_pattern::apply(fn_compiler_context& ctx, semantic::expression_list_t
         // Store the lhs tuple variable as a temp local variable
         env.push_back_expression(el, lhs_er.expressions, semantic::set_local_variable::create(*lhs_tuple_var));
         env.push_back_expression(el, lhs_er.expressions, semantic::truncate_values{ 1, false });
+        result.branches_expressions = el.concat(lhs_er.branches_expressions, result.branches_expressions);
         result.expressions = el.concat(lhs_er.expressions, result.expressions);
     }
 

@@ -533,7 +533,7 @@ struct syntax_expression_result
     semantic::expression_span expressions;
 
     entity_identifier value_or_type;
-    bool is_const_result;
+    bool is_const_result = false;
 
     // if is_const_result is true, value_or_type is a value entity identifier and we ignore temporaries, expressions, and branches_expressions
 
@@ -563,6 +563,9 @@ using syntax_expression_const_result_t = syntax_expression_const_result; // synt
 
 void append_semantic_result(semantic::expression_list_t & el, syntax_expression_result& src, syntax_expression_result& dest);
 void append_semantic_result_to_branch(semantic::expression_list_t& el, syntax_expression_result& src, syntax_expression_result& dest, semantic::expression_span &dest_branch);
+// The same for a branch that may be skipped: the temporaries of `src` are only reserved outside of the branch, their
+// initializing expressions run inside of it.
+void append_semantic_result_to_lazy_branch(environment&, semantic::expression_list_t& el, syntax_expression_result& src, syntax_expression_result& dest, semantic::expression_span& dest_branch);
 void append_branch_semantic_result(semantic::expression_list_t& el, syntax_expression_result& src, syntax_expression_result& dest);
 
 syntax_expression make_indirect_value(environment&, semantic::expression_list_t&, syntax_expression_result && res, resource_location loc);

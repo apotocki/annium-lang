@@ -33,6 +33,7 @@ public:
     //small_vector<std::tuple<identifier, local_variable*, semantic::expression_span>, 4> temporaries;
     std::vector<std::tuple<identifier, local_variable, semantic::expression_span>> temporaries;
     semantic::expression_span arguments_auxiliary_expressions;
+    semantic::expression_span arguments_auxiliary_branches; // branches_expressions of arguments_auxiliary_expressions
 
     // cache
     using cache_key_t = std::tuple<entity_identifier, value_modifier_t>;

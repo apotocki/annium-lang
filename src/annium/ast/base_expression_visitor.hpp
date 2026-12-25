@@ -105,8 +105,6 @@ protected:
     // `expected_result` doesn't call for this variable to become a reference.
     optional<result_type> try_take_reference(entity_identifier vartype, variable_identifier varid, bool is_weak) const;
 
-    result_type do_logic_and(binary_expression const&) const;
-    result_type do_logic_or(binary_expression const&) const;
     result_type do_assign(binary_expression const&) const;
     result_type do_cast(binary_expression const& be) const;
 

@@ -115,6 +115,11 @@ tuple_implicit_cast_pattern::apply(fn_compiler_context& ctx, semantic::expressio
     fn_compiler_context_scope fn_scope{ ctx };
 
     semantic::expression_span fn_code;
+    auto append_field_code = [&](syntax_expression_result& fld_er) {
+        fn_code = el.concat(fn_code, fld_er.expressions);
+        src_er.branches_expressions = el.concat(src_er.branches_expressions, fld_er.branches_expressions);
+        src_er.temporaries.insert(src_er.temporaries.end(), fld_er.temporaries.begin(), fld_er.temporaries.end());
+    };
     //local_variable* src_tuple_var = nullptr;
     identifier src_tuple_var_name;
     size_t mut_field_count = 0;
@@ -157,7 +162,7 @@ tuple_implicit_cast_pattern::apply(fn_compiler_context& ctx, semantic::expressio
             }
 
             if (src_field.entity_id() == dst_field.entity_id() && !dst_field.is_const() && !res->is_const_result) {
-                fn_code = el.concat(fn_code, res->expressions);
+                append_field_code(*res);
                 continue; // No cast needed
             }
             cast_call.emplace_back(make_indirect_value(e, el, std::move(*res), md.call_location));
@@ -175,7 +180,7 @@ tuple_implicit_cast_pattern::apply(fn_compiler_context& ctx, semantic::expressio
                 make_error<basic_general_error>(md.call_location, "internal error: can't apply implicit cast for tuple field"sv, src_field.entity_id()),
                 std::move(fld_res.error())));
         }
-        fn_code = el.concat(fn_code, fld_res->expressions);
+        append_field_code(*fld_res);
     }
 
     if (mut_field_count > 1) {

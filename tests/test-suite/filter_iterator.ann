@@ -1,7 +1,6 @@
 // A user-written iterator for make_array(from_iterator:): a struct plus has_next/next overloads for it.
 // The filter keeps an element by a predicate of (array, index), so a decision may look at the elements
 // after the current one: a group's key ("@...") is kept only while one of its items is allowed.
-// `&&` evaluates both operands (it is an ordinary call of __and), so a bounds check is a separate `if`.
 
 fn allowed($name: string) -> bool => $name != "b" && $name != "x";
 

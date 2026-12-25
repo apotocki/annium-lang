@@ -124,8 +124,7 @@ std::expected<syntax_expression_result, error_storage> equal_pattern::apply(fn_c
                     make_error<basic_general_error>(lhs_loc, "failed to apply implicit cast for left argument in equality comparison"sv),
                     std::move(cast_result.error())));
             } else {
-                result.expressions = el.concat(result.expressions, cast_result->expressions);
-                result.temporaries.insert(result.temporaries.end(), cast_result->temporaries.begin(), cast_result->temporaries.end());
+                append_semantic_result(el, *cast_result, result);
             }
         }
     } else {
@@ -154,8 +153,7 @@ std::expected<syntax_expression_result, error_storage> equal_pattern::apply(fn_c
                     make_error<basic_general_error>(rhs_loc, "failed to apply implicit cast for right argument in equality comparison"sv),
                     std::move(cast_result.error())));
             } else {
-                result.expressions = el.concat(result.expressions, cast_result->expressions);
-                result.temporaries.insert(result.temporaries.end(), cast_result->temporaries.begin(), cast_result->temporaries.end());
+                append_semantic_result(el, *cast_result, result);
             }
         }
     } else {

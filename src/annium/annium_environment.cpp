@@ -31,6 +31,7 @@
 #include "annium/functional/general/to_string_pattern.hpp"
 #include "annium/functional/general/logical_not_pattern.hpp"
 #include "annium/functional/general/bool_bit_and_pattern.hpp"
+#include "annium/functional/general/logical_and_or_pattern.hpp"
 #include "annium/functional/general/bool_bit_or_pattern.hpp"
 #include "annium/functional/general/is_const_pattern.hpp"
 #include "annium/functional/general/create_identifier_pattern.hpp"
@@ -1548,6 +1549,13 @@ environment::environment()
 
     functional& logical_not_fnl = fregistry_resolve(get(builtin_qnid::logical_not));
     logical_not_fnl.push(make_shared<logical_not_pattern>());
+
+    // the right operand of both is lazy
+    functional& logical_and_fnl = fregistry_resolve(get(builtin_qnid::logical_and));
+    logical_and_fnl.push(make_shared<logical_and_pattern>());
+
+    functional& logical_or_fnl = fregistry_resolve(get(builtin_qnid::logical_or));
+    logical_or_fnl.push(make_shared<logical_or_pattern>());
 
     functional& typeof_fnl = fregistry_resolve(get(builtin_qnid::typeof));
     typeof_fnl.push(make_shared<typeof_pattern>());

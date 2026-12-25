@@ -49,6 +49,7 @@ std::expected<syntax_expression_result, error_storage> deref_pattern::apply(fn_c
     auto res = base_expression_visitor::visit(ctx, el, expr);
     if (!res) return std::unexpected(res.error());
     auto& er = res->first;
+    er.branches_expressions = el.concat(ser.branches_expressions, er.branches_expressions);
     er.expressions = el.concat(ser.expressions, er.expressions);
     er.temporaries.insert(er.temporaries.begin(), ser.temporaries.begin(), ser.temporaries.end());
     return std::move(er);

@@ -175,6 +175,7 @@ set (LIBRARY_SOURCES
         
     ${ANNIUM_SRC}/annium/functional/general/assert_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/bool_bit_and_pattern.cpp
+    ${ANNIUM_SRC}/annium/functional/general/logical_and_or_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/bool_bit_or_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/create_identifier_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/deref_pattern.cpp

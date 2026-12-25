@@ -60,7 +60,7 @@ std::expected<syntax_expression_result, error_storage> error_pattern::apply(fn_c
 
     if (md.matches.size() > 1) {
         auto& loc_er = get<1>(md.matches.back());
-        result.expressions = el.concat(result.expressions, loc_er.expressions);
+        append_semantic_result(el, loc_er, result);
         if (loc_er.is_const_result) {
             entity const& loc_ent = get_entity(e, loc_er.value());
             BOOST_ASSERT(loc_ent.get_type() == e.get(builtin_eid::string));

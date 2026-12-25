@@ -1,0 +1,147 @@
+// `a && b` / `a || b` evaluate `b` only when `a` doesn't decide the result, and `a` exactly once.
+// Every operand below prints its name when it is evaluated, so the output is the order and the
+// number of the evaluations.
+
+let base_height = __get_frame_stack_height();
+
+fn b($name: string, $v: runtime bool) -> bool { print($name); return $v; }
+fn s($name: string, $v: runtime string) -> string { print($name); return $v; }
+fn n($name: string, $v: runtime i32) -> i32 { print($name); return $v; }
+fn arr($name: string) -> [string] { print($name); return [runtime_cast("a long enough element, kept on the heap"), runtime_cast("second")]; }
+
+// all combinations of runtime operands
+assert_equal(b("a", false) && b("b", false), false);
+assert_equal(b("a", false) && b("b", true), false);
+assert_equal(b("a", true) && b("b", false), false);
+assert_equal(b("a", true) && b("b", true), true);
+print(";");
+assert_equal(b("a", false) || b("b", false), false);
+assert_equal(b("a", false) || b("b", true), true);
+assert_equal(b("a", true) || b("b", false), true);
+assert_equal(b("a", true) || b("b", true), true);
+print(";");
+
+assert_equal(__get_frame_stack_height(), base_height + 1); // the stack is balanced on both paths
+
+// one constant operand
+assert_equal(false && b("b", true), false);
+assert_equal(true && b("b", true), true);
+assert_equal(false || b("b", true), true);
+assert_equal(true || b("b", false), true);
+assert_equal(b("a", true) && true, true);
+assert_equal(b("a", false) || true, true);
+assert_equal(b("a", true) || false, true);
+print(";");
+
+// both are constants: the result is a constant
+fn want_constant($v: constexpr bool) => $v;
+assert_equal(want_constant(true && false), false);
+assert_equal(want_constant(true && true || false), true);
+
+// an operand that a constant left one makes unreachable isn't analyzed, as a dead branch of `if`
+assert_equal(false && unknown_name, false);
+assert_equal(true || unknown_name, true);
+
+// types: one type if one covers all the values, otherwise a flat union
+let t = runtime_cast(true);
+let f = runtime_cast(false);
+let str = runtime_cast("s");
+let i: i32 = runtime_cast(7);
+assert(typeof(t && f) == bool);
+assert(typeof(t || f) == bool);
+assert(typeof(t && true) == bool);
+assert(typeof(t || true) == bool);
+assert(typeof(str && t) == bool);
+assert(typeof(str || "x") == string);
+assert(typeof(t && str || str) == string);
+assert(typeof(t && str || "x") == string);
+assert(typeof(t && "x" || str) == string);
+assert(typeof((t && str || i) || i) == typeof(t && str || i));
+
+// the guarded index
+fn is_one_at($a: runtime [integer], $i: runtime integer) -> bool => $i < size($a) && $a[$i] == 1;
+let ints = [runtime_cast(1), runtime_cast(2)];
+assert_equal(is_one_at(ints, 0), true);
+assert_equal(is_one_at(ints, 1), false);
+assert_equal(is_one_at(ints, 5), false);
+assert_equal(consteval is_one_at([runtime_cast(1), runtime_cast(2)], runtime_cast(5)), false);
+
+// nesting
+assert_equal(b("a", false) && b("b", true) || b("c", true), true);
+assert_equal(b("a", true) && (b("b", false) || b("c", true)) && b("d", true), true);
+assert_equal(b("a", false) || b("b", false) || b("c", false) || b("d", true), true);
+assert_equal(!(b("a", true) && b("b", true)) || b("c", false), false);
+print(";");
+
+// values that own memory, skipped and not skipped
+let long = runtime_cast("a string that is too long for an inline blob");
+let r0: string = b("a", false) && s("b", long) || s("c", "other");
+assert_equal(r0, "other");
+let r1: string = b("a", true) && s("b", long) || s("c", "other");
+assert_equal(r1, long);
+let r2: string = s("a", "") || s("b", long);
+assert_equal(r2, long);
+let r3: string = s("a", long) || s("b", "other");
+assert_equal(r3, long);
+assert_equal(to_string(b("a", true) && arr("b")[0]), "a long enough element, kept on the heap");
+assert_equal(to_string(b("a", false) && arr("b")[0]), "false");
+print(";");
+
+assert_equal(b("", false) && size(arr("")) == 2, false);
+assert_equal(b("", true) && size(arr("")) == 2, true);
+
+// a union on the left, operands of different types
+let height = __get_frame_stack_height();
+fn pick($c: runtime bool) => b("a", $c) && n("b", 5);
+assert_equal(to_string(pick(true) || s("c", "none")), "5");
+assert_equal(to_string(pick(false) || s("c", "none")), "none");
+assert_equal(to_string(pick(true) || n("c", 1)), "5");
+assert_equal(n("a", 0) || n("b", 3), 3);
+assert_equal(__get_frame_stack_height(), height + 1);
+print(";");
+
+// a right operand that needs temporaries of its own: nothing of it runs when it is skipped
+fn tag($u: union(string, integer), $n: string) -> bool {
+    return apply(to: $u, visitor: fn[$n]($x) => b($n, to_string($x) == "s"));
+}
+let u: union(string, integer) = str;
+assert_equal(b("a", false) && apply(to: u, visitor: fn[str]($x) => to_string($x) == str), false);
+assert_equal(b("a", true) && apply(to: u, visitor: fn[str]($x) => to_string($x) == str), true);
+assert_equal(b("a", false) && (b("b", true), n("c", 1)) == (true, i), false);
+assert_equal(b("a", true) && (b("b", true), n("c", 7)) == (true, i), true);
+assert_equal(b("a", false) && tag(u, "t"), false);
+print(";");
+
+// conditions of `if` and `while`, call arguments, captures, inline functions
+let k: i32 = runtime_cast(0);
+while b("w", k < 2) && b("x", true) { k = k + 1; }
+if b("a", true) || b("b", true) { print("+"); }
+fn both($x: runtime bool, $y: runtime bool) -> bool => $x && $y;
+assert_equal(both(b("a", false) || b("b", true), b("c", false) && b("d", true)), false);
+let captured = runtime_cast(false);
+let lambda = fn[captured]($x: runtime bool) -> bool => captured && b("no", true) || b("l", $x);
+assert_equal(lambda(true), true);
+inline fn guarded($x, $y) => $x > 0 && b("g", $y > 1);
+assert_equal(guarded(i, i), true);
+print(";");
+
+// inside other expressions, which have to take the code of the branches along
+fn describe($x: runtime bool, $y: runtime i32) -> string => to_string($x) .. to_string($y);
+assert_equal(describe((t && f, i) ...), "false7");
+assert_equal((t && f, i) == (f || f, i), true);
+assert_equal((t && t, i) == (f || f, i), false);
+let pair: tuple(bool, i32) = (t && f || t, i);
+assert_equal(pair.0, true);
+assert_equal((t && f) == false, true);
+assert_equal(to_string(t && str) .. to_string(f && str || "-") .. to_string(f || i), "s-7");
+
+// the functions behind the operators, called directly
+assert_equal(__and(b("a", false), b("b", true)), false);
+assert_equal(__or(b("a", true), b("b", true)), true);
+
+// an overload declared in a script wins
+struct flag => (value: bool);
+inline fn __and($l: flag, $r: flag) -> bool { print("overload"); return $l.value && $r.value; }
+let flag0: flag = init(value: t);
+let flag1: flag = init(value: f);
+assert_equal(flag0 && flag1, false);

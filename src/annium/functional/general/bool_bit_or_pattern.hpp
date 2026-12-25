@@ -8,7 +8,7 @@
 namespace annium {
 
 // Handles bitwise OR ('|') between two bool operands. Mirrors bool_bit_and_pattern (see its
-// comment) -- same shape, both operands always evaluated (unlike bootstrap.ann's short-circuiting
+// comment) -- same shape, both operands always evaluated (unlike the short-circuiting
 // __or, the '||' operator).
 class bool_bit_or_pattern : public functional::pattern
 {

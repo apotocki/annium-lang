@@ -498,6 +498,7 @@ functional::match::apply(fn_compiler_context& ctx)
         if (!pre_ser.temporaries.empty()) {
             r->temporaries.insert(r->temporaries.begin(), pre_ser.temporaries.begin(), pre_ser.temporaries.end());
         }
+        r->branches_expressions = expressions.concat(pre_ser.branches_expressions, r->branches_expressions);
         if (r->expressions && pre_ser.expressions) {
             r->expressions = expressions.concat(pre_ser.expressions, r->expressions);
         }

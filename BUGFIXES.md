@@ -773,3 +773,33 @@ namespace too, so GCC, MSVC and the Apple and Android builds accepted it; clang 
 **Fix:** `std::nullptr_t` everywhere. sonia-prime's headers (`sonia/utility/functional/hash.hpp`, `invocation.hpp`,
 `event_emitter.hpp`) had the same and are fixed in sonia-prime; numetron's `config/cmath.hpp` defined its GCC 13
 `std::logl`/`std::powl` shim for clang too (clang defines `__GNUC__` as 4), and is fixed in numetron.
+
+## A copied expression with branches still pointed to the branches of its source
+
+**File:** `src/annium/annium_semantic.cpp` (`managed_expression_result`, `retrieve_indirect`)
+
+`make_indirect_value` stores the code of an expression, and `retrieve_indirect` hands out copies of it. The copy was made
+entry by entry: a copied `conditional_t`/`switch_t`/`loop_scope_t` kept the `expression_span`s of its branches, which are
+the entries of the source, although the branches themselves were copied too (`branches_expressions`). When the source was
+destroyed, its entries went back to the pool of the environment, and the copy executed whatever was put there next.
+Found by reading, before lowering `&&`/`||` to conditionals made such expressions common.
+
+**Fix:** `expression_copier` remembers the copy of each entry and then turns the branch spans of the copied statements to
+the copies. Besides, `base_expression_visitor::apply_cast` of a constant result dropped its `branches_expressions` while
+keeping the `expressions` that point to them; it keeps both now.
+
+## Patterns dropped the branches and the temporaries of their arguments
+
+**Files:** `string_concat_pattern.cpp`, `tuple_equal_pattern.cpp`, `tuple_implicit_cast_pattern.cpp`, `deref_pattern.cpp`,
+`equal_pattern.cpp`, `error_pattern.cpp`, `functional.cpp` (`match::apply`), `prepared_call.cpp` (`expr ...` of a tuple)
+
+These took only `expressions` of an argument (some also `temporaries`) into their own result. The entries of the lost
+`branches_expressions` went back to the pool, so the code of a branch was replaced with something unrelated ("wrong stack
+index", an access violation); a lost temporary ended as "resolve_variable_index (N) variable not found". For example,
+`to_string((a, i) == (b, i)) .. "\n"` failed so before `&&`/`||` became conditionals, which only made it common.
+
+**Fix:** they pass on all three parts. To append the code of an argument, use `append_semantic_result`; where the order
+requires a manual `concat`, carry `branches_expressions` and `temporaries` as well. Regression tests: `short_circuit.ann`.
+
+`syntax_expression_result::is_const_result` had no initializer either, and `functional::find` moved an uninitialized one
+(harmless, reported by UBSan); it is `false` by default now.

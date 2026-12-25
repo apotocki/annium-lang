@@ -70,6 +70,10 @@
     "output": "flag is falseflag is trueflag is falseflag is true"
   },
   {
+    "src": "short_circuit.ann",
+    "output": "aaabab;ababaa;bbaaa;acabcdabcdabc;acababaaba;abacabab;aaaabca;wxwxwa+abclg;aaoverload"
+  },
+  {
     "src": "std.ann",
     "output": ""
   },

@@ -136,6 +136,14 @@ A parameter can require its argument to itself be a type (a `typename`-typed val
 
 In practice this matches how it's actually written in `bootstrap.ann`'s `min`/`max`/`foldl`/`foldr`: `head($rest)...`, `tail($rest)...`, `$elements...` — the operand is always already atomic (an identifier or a call result), so tight binding is invisible. It only matters for a *computed* operand: `a + b...` means `a + (b...)`, not `(a + b)...`; to expand the result of a compound expression, parenthesize it explicitly — `(a + b)...` — since `grouped-expression` closes on `CLOSE_PARENTHESIS` before `...` is even seen, so it always applies to the parenthesized group as a whole regardless of `ELLIPSIS`'s precedence.
 
+## `&&` and `||`
+
+`a && b` is `b` if `a` is true, else `false`; `a || b` is `a` if `a` is true, else `b`. `a` is evaluated exactly once, `b` only when it is the result. `a` may be of any type that converts to `bool` implicitly, as the condition of an `if`. `&` and `|` on bools always evaluate both sides.
+
+- **The result is a value, not only a bool**: `cond && "x" || "y"` is a string. Its type covers all values the operator can yield: `bool && bool` is a `bool`; for operands of different types it is a flat `union` (`flag && name` is `union(false, string)`), from which `||` removes what is known to be false (`flag && name || "none"` is a `string`).
+- **A constant left operand selects the result at compile time.** The operand it makes unreachable isn't analyzed at all, like the dead branch of an `if` with a constant condition: `false && unknown_name` compiles. Behind a runtime left operand every error is reported.
+- `__and(a, b)` and `__or(a, b)` are the same functions called directly. A script may overload them for its own types; the arguments of such an overload are evaluated before the call, as of any function.
+
 ## `extern fn`
 
 ```
@@ -194,7 +202,7 @@ fn shown($names: [string]) -> [string] => make_array(from_iterator: new group_fi
 
 The iterator is built with `new T(fields...)` in an expression, or `let it: T = init(fields...);` (a field with a default may be left out). Two things to keep in mind when writing one:
 
-- `a && b` is a call of `bootstrap.ann`'s `__and(a, b)`, whose arguments are both evaluated: it does **not** short-circuit. A bounds check guarding an index (`i < size(a) && a[i] == x`) must be a separate `if` (or the loop condition, as above), not the left operand of `&&`.
+- `a && b` and `a || b` evaluate `b` only when it is needed (see "`&&` and `||`"), so a bounds check may guard an index: `i < size(a) && a[i] == x`.
 - A function called with a constant argument is specialized for it: with `fn keep($a: [string], $i: integer)`, `keep(a, 0)` makes `$i` the constant `0`, and `let j = $i + 1; ... j = j + 1;` fails (`j` is a constant, not an lvalue). Declare such a parameter `$i: runtime integer`.
 
 `bootstrap.ann` has the filter over an array ready-made — `filter(array, predicate: f)` keeps the elements `f(x)` is true for, `filter(array, index_predicate: f)` the ones `f(array, index)` is true for (the predicate can look at the elements around the index):

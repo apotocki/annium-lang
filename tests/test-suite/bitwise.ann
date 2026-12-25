@@ -7,7 +7,7 @@
 // successful compiles).
 //
 // bool has its own, much simpler overload: no widening, both operands must already be bool. It
-// always evaluates both sides, unlike the short-circuiting && / || (bootstrap.ann's __and/__or).
+// always evaluates both sides, unlike the short-circuiting && / || (logical_and_or_pattern.hpp).
 
 // same-type: routes through the generic runtime __bit_and_numeric/__bit_or_numeric externs.
 let aa: i32 = runtime_cast(12);  // 0b1100
