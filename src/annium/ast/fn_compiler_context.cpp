@@ -85,6 +85,9 @@ struct procedures_lookup_visitor
         return true;
     }
 
+    // a loop that takes a next turn: with nothing in it (`while true {}`) it doesn't end, so its function isn't empty
+    bool operator()(semantic::loop_continuer const&) const noexcept { return true; }
+
     template <typename T>
     bool operator()(T const& t) const noexcept
     {

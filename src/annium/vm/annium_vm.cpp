@@ -83,9 +83,15 @@ public:
 };
 #endif
 
-vm::context::context(environment& e, invocation::invocable* penv)
-    : environment_{ e }, vm_{ e.bvm() }, penv_{ penv }
+vm::context::context(environment& e, run_chain& chain, invocation::invocable* penv)
+    : environment_{ e }, vm_{ e.bvm() }, chain_{ chain }, penv_{ penv }
 {}
+
+void vm::context::run(size_t address)
+{
+    run_chain::run_guard guard{ chain_ };
+    vm_.run(*this, address);
+}
 
 bool vm::context::is_zero(variable_type const& v) const noexcept
 {

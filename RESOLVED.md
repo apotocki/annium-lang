@@ -213,3 +213,9 @@ Rather than silently pick one, added `enum class float16_decimal_mode { shortest
 Was: `a && b` / `a || b` were calls of `bootstrap.ann`'s `inline fn __and($LHS, $RHS)` / `__or`, whose arguments are evaluated before the call, so `i < size(a) && a[i] == x` indexed past the end. The proposed directions were a conditional in the expression visitor (the disabled drafts `do_logic_and`/`do_logic_or`) or lazy arguments of inline functions.
 
 Done as native patterns of `__and`/`__or` (`functional/general/logical_and_or_pattern.cpp`) that place the code of the right operand into a branch; the drafts and the functions of `bootstrap.ann` are gone. See `IMPLEMENTATION_NOTES.md`'s "Lazy operands". The result types were revised on the way: `bool && bool` was `union(false, bool)`, and a union on the left with an operand of another type gave a nested union.
+
+## `consteval`: no step/instruction budget
+
+Was: a `consteval` whose call chain doesn't terminate hangs the compiler. Deferred from v1 for the want of a concrete need (a fixed constant or a compiler flag).
+
+Done as a part of the limits of all runs (`language::set_run_limits`, `cancel_runs`): off by default, set by the host, one budget for a whole load. The error is reported at the `consteval`. See `IMPLEMENTATION_NOTES.md`'s "Limits of the runs and the cancel".

@@ -178,6 +178,7 @@
     <ClCompile Include="..\..\..\src\annium\library\annium_json.cpp" />
     <ClCompile Include="..\..\..\src\annium\semantic\semantic_expression_printer.cpp" />
     <ClCompile Include="..\..\..\src\annium\vm\annium_vm.cpp" />
+    <ClCompile Include="..\..\..\src\annium\vm\run_chain.cpp" />
     <ClCompile Include="..\..\..\src\annium\vm\image.cpp" />
     <ClCompile Include="..\..\..\src\sonia\mvvm\annium_view_model.cpp" />
     <ClCompile Include="..\..\..\src\sonia\mvvm\builder_view_model.cpp" />
@@ -205,6 +206,7 @@
     <ClInclude Include="..\..\..\src\annium\entities\fixed_array\fixed_array_make_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\fixed_array\fixed_array_tail_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\annium.hpp" />
+    <ClInclude Include="..\..\..\src\annium\run_limits.hpp" />
     <ClInclude Include="..\..\..\src\annium\ast\base_expression_visitor.hpp" />
     <ClInclude Include="..\..\..\src\annium\ast\consteval_evaluator.hpp" />
     <ClInclude Include="..\..\..\src\annium\ast\declaration_visitor.hpp" />
@@ -331,6 +333,7 @@
     <ClInclude Include="..\..\..\src\annium\utility\linked_list.hpp" />
     <ClInclude Include="..\..\..\src\annium\utility\linked_list.ipp" />
     <ClInclude Include="..\..\..\src\annium\vm\annium_vm.hpp" />
+    <ClInclude Include="..\..\..\src\annium\vm\run_chain.hpp" />
     <ClInclude Include="..\..\..\src\annium\vm\image.hpp" />
     <ClInclude Include="..\..\..\src\annium\vm\asm_builder.hpp" />
     <ClInclude Include="..\..\..\src\annium\vm\compiler_visitor.hpp" />

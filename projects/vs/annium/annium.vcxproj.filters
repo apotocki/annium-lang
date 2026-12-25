@@ -99,6 +99,9 @@
     <ClCompile Include="..\..\..\src\annium\vm\annium_vm.cpp">
       <Filter>annium\vm</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\src\annium\vm\run_chain.cpp">
+      <Filter>annium\vm</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\src\annium\vm\image.cpp">
       <Filter>annium\vm</Filter>
     </ClCompile>
@@ -467,6 +470,9 @@
     <ClInclude Include="..\..\..\src\annium\annium.hpp">
       <Filter>annium</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\run_limits.hpp">
+      <Filter>annium</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\src\annium\ast_terms.hpp">
       <Filter>annium</Filter>
     </ClInclude>
@@ -492,6 +498,9 @@
       <Filter>annium</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\src\annium\vm\annium_vm.hpp">
+      <Filter>annium\vm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\vm\run_chain.hpp">
       <Filter>annium\vm</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\src\annium\vm\image.hpp">

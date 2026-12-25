@@ -827,3 +827,23 @@ non-negative values.
 
 **Fix (numetron):** with a negative operand the functions work on the two's complement, extended without end;
 `shift_right` rounds down. Tested against GMP (`tests/bitwise_test.cpp`); annium's cases are in `shifts.ann`.
+
+## A loop at the very start of a function made one turn
+
+**File:** `src/annium/vm/vmasm_builder.hpp` (`function_builder::materialize`)
+
+`fn f() -> () { while countdown(5) { print("."); } }` printed one dot. A label before the first instruction of a function
+has a null instruction, and `materialize` took a jump with a null operand for a block without a jump, so it left out the
+jump back to the start of the loop. A function with parameters or variables has a prologue there, so only a function whose
+code begins with a loop was affected. An image built before the fix has to be built again.
+
+**Fix:** a block has a jump if its operation says so, and the null label is the first block. Test: `first_loop.ann`.
+
+## A function of `while true {}` was taken for an empty one
+
+**File:** `src/annium/ast/fn_compiler_context.cpp` (`procedures_lookup_visitor`)
+
+`fn f() -> () { while true {} }` has no calls and no assignments, so it was "empty", and its calls were left out: `f();`
+returned. (With the bug above, the function would have returned as well.)
+
+**Fix:** a loop that takes a next turn makes the function not empty. Test: `annium_load_limits_test`.

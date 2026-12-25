@@ -1,0 +1,10 @@
+// A loop that is the first thing in a function without parameters: its turns go back to the very start of the function's
+// code (that jump used to be left out, so the loop made one turn).
+
+extern fn countdown(runtime integer) -> bool; // counts its calls, false once there have been as many
+
+fn first_loop() -> () { while countdown(5) { print("."); } }
+fn first_endless_loop() -> () { while true { if !countdown(3) { break; } print("+"); } }
+
+first_loop();
+first_endless_loop();

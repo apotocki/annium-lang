@@ -130,6 +130,7 @@ public:
     ~annium_impl();
 
     void set_cout_writer(function<void(string_view)> writer) { environment_->set_cout_writer(std::move(writer)); }
+    vm::run_control& runs() noexcept { return environment_->runs(); }
     void set_host(chained_host::parent_ref phost) { chained_host_->extend(std::move(phost)); }
     void load(fs::path const& srcfile, span<string_view> args = {});
     void load(string_view code, span<string_view> args = {});
@@ -146,6 +147,10 @@ protected:
     void run_main(size_t address);
 
     void expect_sources();
+
+    // Calls the body of a load. All of the load (every `consteval`, then the main function) is one chain of runs: an
+    // error of a stopped `consteval` can be lost in the choice of an overload, but the chain stays stopped.
+    template <typename FnT> void do_load(FnT const&);
 
     void bootstrap();
 
@@ -219,6 +224,26 @@ smart_blob language::invoke(blob_result& ftor, span<const blob_result> args) noe
     return impl_->invoke(ftor, args);
 }
 
+void language::set_run_limits(run_limits const& limits)
+{
+    impl_->runs().set_limits(limits);
+}
+
+void language::cancel_runs() noexcept
+{
+    impl_->runs().cancel();
+}
+
+void language::clear_cancel() noexcept
+{
+    impl_->runs().clear_cancel();
+}
+
+run_status language::last_run_status() noexcept
+{
+    return vm::last_run_status();
+}
+
 smart_blob language::call(string_view name, span<const std::pair<string_view, const blob_result>> namedargs, span<const blob_result> args)
 {
     return impl_->call(name, namedargs, args);
@@ -270,6 +295,29 @@ void annium_impl::bootstrap()
     bootstrapped_ = true;
 }
 
+template <typename FnT>
+void annium_impl::do_load(FnT const& body)
+{
+    vm::chain_scope scope{ environment_->runs() };
+    auto rethrow = [&scope](std::string const& message) {
+        run_status status = scope.failure_status();
+        if (status != run_status::error) throw run_stopped_error{ status, message };
+        throw exception(message);
+    };
+    try {
+        scope.chain().check();
+        body();
+        scope.complete();
+    } catch (run_stopped_error const&) {
+        throw;
+    } catch (error const& e) {
+        rethrow(environment_->print(e));
+    } catch (std::exception const& e) {
+        if (scope.failure_status() == run_status::error) throw;
+        rethrow(e.what());
+    }
+}
+
 void annium_impl::load(fs::path const& f, span<string_view> args)
 {
 #if ANNIUM_LOAD_TIMING
@@ -277,7 +325,7 @@ void annium_impl::load(fs::path const& f, span<string_view> args)
     timing_ = &timing;
     SCOPE_EXIT([this]() { timing_ = nullptr; });
 #endif
-    try {
+    do_load([&] {
         expect_sources();
         bootstrap();
         ANNIUM_TIMING_LAP("bootstrap");
@@ -286,9 +334,7 @@ void annium_impl::load(fs::path const& f, span<string_view> args)
         if (!decls.has_value()) throw exception(decls.error());
         ANNIUM_TIMING_LAP("parse");
         run_main(compile(std::move(*decls), args));
-    } catch (error const& e) {
-        throw exception(environment_->print(e));
-    }
+    });
 }
 
 void annium_impl::load(string_view code, span<string_view> args)
@@ -300,7 +346,7 @@ void annium_impl::load(string_view code, span<string_view> args)
     timing_ = &timing;
     SCOPE_EXIT([this]() { timing_ = nullptr; });
 #endif
-    try {
+    do_load([&] {
         expect_sources();
         bootstrap();
         ANNIUM_TIMING_LAP("bootstrap");
@@ -309,9 +355,7 @@ void annium_impl::load(string_view code, span<string_view> args)
         if (!decls.has_value()) throw exception(decls.error());
         ANNIUM_TIMING_LAP("parse");
         run_main(compile(std::move(*decls), args));
-    } catch (error const& e) {
-        throw exception(environment_->print(e));
-    }
+    });
 }
 
 void annium_impl::expect_sources()
@@ -325,7 +369,7 @@ void annium_impl::expect_sources()
 void annium_impl::build_image(fs::path const& srcfile, fs::path const& imagefile, bool strip)
 {
     std::vector<uint8_t> image;
-    try {
+    do_load([&] {
         expect_sources();
         bootstrap();
         parser_context parser{ *environment_ };
@@ -334,9 +378,7 @@ void annium_impl::build_image(fs::path const& srcfile, fs::path const& imagefile
         // compiled, not run: the image holds the machine state the program starts from
         size_t address = compile(std::move(*decls), {});
         image = save_image(environment_->bvm(), address, srcfile.filename().generic_string(), !strip);
-    } catch (error const& e) {
-        throw exception(environment_->print(e));
-    }
+    });
 
     std::ofstream out{ imagefile, std::ios::binary | std::ios::trunc };
     out.write(reinterpret_cast<char const*>(image.data()), static_cast<std::streamsize>(image.size()));
@@ -368,24 +410,24 @@ void annium_impl::load_image(fs::path const& f)
     }
     ANNIUM_TIMING_LAP("read");
 
-    try {
+    do_load([&] {
         size_t address = annium::load_image(environment_->bvm(), image, name);
         content_ = content::image;
         ANNIUM_TIMING_LAP("image");
         run_main(address);
-    } catch (error const& e) {
-        throw exception(environment_->print(e));
-    }
+    });
 }
 
 void annium_impl::run_main(size_t address)
 {
-    vm::context vmctx{ *environment_, chained_host_.get() };
+    vm::chain_scope scope{ environment_->runs() }; // that of the load
+    vm::context vmctx{ *environment_, scope.chain(), chained_host_.get() };
 #if ANNIUM_LOAD_TIMING
     vm::efn_profile profile;
     if (timing_) vmctx.set_efn_profile(&profile);
 #endif
-    environment_->bvm().run(vmctx, address);
+    vmctx.run(address);
+    scope.complete();
     ANNIUM_TIMING_LAP("run");
 #if ANNIUM_LOAD_TIMING
     if (timing_) timing_->note_efn_profile(profile, vmctx);
@@ -525,7 +567,8 @@ void annium_impl::do_compile(internal_function_entity const& fe)
 
 void annium_impl::run(span<string_view> args)
 {
-    vm::context ctx{ *environment_, chained_host_.get() };
+    vm::chain_scope scope{ environment_->runs() };
+    vm::context ctx{ *environment_, scope.chain(), chained_host_.get() };
     for (string_view arg : args) {
         smart_blob argblob{ string_blob_result(arg) };
         argblob.allocate();
@@ -539,14 +582,15 @@ void annium_impl::run(span<string_view> args)
     }
     THROW_NOT_IMPLEMENTED_ERROR("annium_impl::run");
 #if 0
-    environment_->bvm().run(ctx, main_function_->get_address());
+    ctx.run(main_function_->get_address());
 #endif
 }
 
 smart_blob annium_impl::call(string_view /*fnsig*/, span<const std::pair<string_view, const blob_result>> /*namedargs*/, span<const blob_result> args)
 {
     smart_blob result;
-    vm::context ctx{ *environment_, chained_host_.get() };
+    vm::chain_scope scope{ environment_->runs() };
+    vm::context ctx{ *environment_, scope.chain(), chained_host_.get() };
     for (blob_result const& arg : args) {
         ctx.stack_push(smart_blob(arg));
     }
@@ -566,7 +610,7 @@ smart_blob annium_impl::call(string_view /*fnsig*/, span<const std::pair<string_
         throw exception("function '%1%' error: wrong number of arguments, expected: %2%, provided: %3%"_fmt % fnsig %
             fnent->signature().parameters_count() % (args.size() + namedargs.size()));
     }
-    environment_->bvm().run(ctx, fnent->get_address());
+    ctx.run(fnent->get_address());
     if (fnent->signature().fn_type.result != annium_tuple_t()) {
         result.replace(std::move(ctx.stack_back()));
         ctx.stack_pop();
@@ -577,8 +621,8 @@ smart_blob annium_impl::call(string_view /*fnsig*/, span<const std::pair<string_
 
 smart_blob annium_impl::invoke(blob_result & ftor, span<const blob_result> args) noexcept
 {
-    try {
-        vm::context ctx{ *environment_, chained_host_.get() };
+    return vm::run_nothrow(environment_->runs(), "annium_impl::invoke"sv, [&](vm::run_chain& chain) {
+        vm::context ctx{ *environment_, chain, chained_host_.get() };
         size_t init_stack_sz = ctx.stack_size();
         ctx.stack_push(smart_blob{ftor});
         annium_unfold(ctx);
@@ -588,7 +632,7 @@ smart_blob annium_impl::invoke(blob_result & ftor, span<const blob_result> args)
         for (auto const& arg : args) {
             ctx.stack_push(smart_blob(arg));
         }
-        environment_->bvm().run(ctx, address);
+        ctx.run(address);
         size_t final_stack_sz = ctx.stack_size();
         smart_blob result;
         if (final_stack_sz > init_stack_sz) {
@@ -598,10 +642,7 @@ smart_blob annium_impl::invoke(blob_result & ftor, span<const blob_result> args)
         }
         BOOST_ASSERT(ctx.stack_size() == init_stack_sz);
         return result;
-    } catch (...) {
-        GLOBAL_LOG_ERROR() << "Exception in annium_impl::invoke: " << boost::current_exception_diagnostic_information();
-        return smart_blob{ error_blob_result(boost::current_exception_diagnostic_information()) };
-    }
+    });
 }
 
 //void annium_impl::set_cout_writer(function<void(string_view)> writer)

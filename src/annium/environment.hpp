@@ -25,6 +25,7 @@
 #include "dataforge/quark_push_iterator.hpp"
 
 #include "annium/semantic.hpp"
+#include "annium/vm/run_chain.hpp"
 #include "annium/entities/variable_entity.hpp"
 #include "annium/functional/functional.hpp"
 #include "annium/functional/functional_registry.hpp"
@@ -278,6 +279,7 @@ class environment : public enable_shared_from_this<environment>
     sonia::lang::compiler_task_tracer task_tracer_;
 
     invocation::invocable* compile_time_host_ = nullptr;
+    vm::run_control run_control_;
 
 public:
     enum class builtin_type
@@ -485,6 +487,9 @@ public:
     // environment otherwise has no notion of a host at all.
     inline void set_compile_time_host(invocation::invocable* host) noexcept { compile_time_host_ = host; }
     inline invocation::invocable* compile_time_host() const noexcept { return compile_time_host_; }
+
+    // the limits and the cancel of the instance's runs, those of `consteval` included
+    inline vm::run_control& runs() noexcept { return run_control_; }
 
     //// utility
     std::unique_ptr<arena> acquire_arena();

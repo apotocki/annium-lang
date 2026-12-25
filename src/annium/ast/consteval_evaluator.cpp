@@ -161,9 +161,11 @@ std::expected<syntax_expression_result, error_storage> evaluate_consteval(
         scratch_fe->body = operand.expressions;
         size_t address = env.compile(*scratch_fe);
 
-        vm::context vmctx{ env, env.compile_time_host() };
+        vm::chain_scope scope{ env.runs() }; // that of the load
+        vm::context vmctx{ env, scope.chain(), env.compile_time_host() };
         size_t init_stack_sz = vmctx.stack_size();
-        env.bvm().run(vmctx, address);
+        vmctx.run(address);
+        scope.complete();
 
         // A void-typed operand (called purely for a side effect, e.g. `consteval print(...)`)
         // leaves nothing on the stack -- not supported, and checked for real here (not just a
@@ -189,6 +191,8 @@ std::expected<syntax_expression_result, error_storage> evaluate_consteval(
         // section 5.3
         generic_literal_entity const& result_entity = env.make_generic_entity(std::move(result_blob), result_type);
         return syntax_expression_result{ .value_or_type = result_entity.id, .is_const_result = true };
+    } catch (run_stopped_error const& e) {
+        return std::unexpected(make_error<basic_general_error>(loc, std::string{ "consteval: " } + e.what()));
     } catch (...) {
         return std::unexpected(make_error<basic_general_error>(loc,
             std::string(boost::current_exception_diagnostic_information())));

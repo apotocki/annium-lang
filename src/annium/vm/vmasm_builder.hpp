@@ -317,6 +317,7 @@ void builder<ContextT>::function_builder::materialize()
     blocks.emplace_back();
 
     std::unordered_map<instruction_entry const*, size_t> label_block_indices;
+    label_block_indices[nullptr] = 0; // a label before the first instruction
 
     for (instruction_entry& e : dr_.instructions) {
         switch (e.operation) {
@@ -437,7 +438,7 @@ void builder<ContextT>::function_builder::materialize()
 
     for (block_index = 0; block_index < blocks.size();) {
         block& b = blocks[block_index];
-        if (b.operand && b.need_recalculation) {
+        if (b.operation != op_t::noop && b.need_recalculation) { // not by the operand: it is null for a jump to the start
             b.need_recalculation = 0;
             auto it = label_block_indices.find(b.operand);
             BOOST_ASSERT(it != label_block_indices.end());

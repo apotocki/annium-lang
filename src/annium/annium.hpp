@@ -10,6 +10,8 @@
 #include "sonia/function.hpp"
 #include "sonia/utility/invocation/invocation.hpp"
 
+#include "run_limits.hpp"
+
 namespace annium {
 
 using namespace sonia;
@@ -35,6 +37,22 @@ public:
     // compiles `srcfile` without running it and writes the precompiled image to `imagefile`;
     // `strip` leaves out the diagnostics (see save_image in vm/image.hpp)
     void build_image(fs::path const& srcfile, fs::path const& imagefile, bool strip = false);
+
+    // Limits of the runs (none by default), for the outermost runs that start after the call. A whole load is one run:
+    // its `consteval` expressions and its main code share a budget of steps. The instance can be used after a limit has
+    // stopped a run.
+    void set_run_limits(run_limits const&);
+
+    // From any thread: all the runs of the instance end at their next step (a call or a jump backward); a native
+    // function or the compiler is not interrupted. The cancel stays raised until a run it stopped has ended, so one that
+    // comes just before a run starts, or too late for the current run, stops the next one; if that is not wanted,
+    // clear_cancel() before the start.
+    void cancel_runs() noexcept;
+    void clear_cancel() noexcept;
+
+    // How the last outermost run of the calling thread (fiber) ended, whichever instance it was: of a load, an invoke or
+    // the invoke of a callable
+    static run_status last_run_status() noexcept;
 
     smart_blob invoke(blob_result& ftor, span<const blob_result> args) noexcept;
 

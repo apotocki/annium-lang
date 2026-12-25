@@ -18,6 +18,7 @@
 #include "annium/terms.hpp"
 #include "annium/environment.hpp"
 #include "annium/vm/asm_builder.hpp"
+#include "annium/vm/run_chain.hpp"
 
 #ifdef SONIA_LANG_DEBUG
 #   define SONIA_VM_FN_IDENTITY_STORE_SIZE (2 * sizeof(void*) + sizeof(std::string_view))
@@ -141,12 +142,20 @@ public:
 
     using vm_t = sonia::vm::virtual_stack_machine<context>;
 
-    explicit context(environment& e, invocation::invocable* penv = nullptr);
+    // `chain`: of the chain_scope the caller has opened
+    context(environment& e, run_chain& chain, invocation::invocable* penv = nullptr);
     
     context(context const&) = delete;
     context& operator=(context const&) = delete;
 
     inline environment& get_environment() const noexcept { return environment_; }
+
+    // Runs the code at the address till its `ret`, counted by the chain. The only way to run code: a direct
+    // vm_t::run() would not check the nesting of the runs.
+    void run(size_t address);
+
+    // the hook of sonia::vm::runner: control is about to go back
+    inline void on_backward_jump() { chain_.step(); }
 
     // builtins
     void is_nil();
@@ -229,6 +238,7 @@ public:
 
     void call_stack_push(size_t address)
     {
+        chain_.enter_call();
         call_stack_.push_back(static_cast<uint32_t>(address));
     }
 
@@ -237,6 +247,7 @@ public:
         if (call_stack_.empty()) return nullopt;
         size_t address = call_stack_.back();
         call_stack_.pop_back();
+        chain_.leave_call();
         return address;
     }
 
@@ -277,6 +288,7 @@ private:
     mutable size_t id_counter_{ 0 };
     environment& environment_;
     vm_t& vm_;
+    run_chain& chain_;
     invocation::invocable* penv_;
     efn_profile* efn_profile_ = nullptr;
 };

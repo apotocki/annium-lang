@@ -1294,7 +1294,7 @@ public:
         if (!env) {
             return smart_blob{ error_blob_result("annium_callable error: environment is no longer available") };
         }
-        try {
+        return run_nothrow(env->runs(), "annium_callable"sv, [&](vm::run_chain& chain) -> smart_blob {
             shared_ptr<invocation::invocable> scope_holder;
             invocation::invocable *ps = std::visit(
                 [&scope_holder]<typename T>(T arg) -> invocation::invocable * {
@@ -1316,7 +1316,7 @@ public:
           //     args.size()).str()) };
           // }
 
-            vm::context ctx{*env, ps};
+            vm::context ctx{*env, chain, ps};
             size_t init_stack_sz = ctx.stack_size();
             ctx.stack_push(fn_blob_);
             annium_unfold(ctx);
@@ -1330,7 +1330,7 @@ public:
             for (; argidx < arg_count_; ++argidx) {
                 ctx.stack_push(smart_blob{});
             }
-            env->bvm().run(ctx, address);
+            ctx.run(address);
 
             size_t final_stack_sz = ctx.stack_size();
             smart_blob result;
@@ -1339,13 +1339,7 @@ public:
                 return std::move(ctx.stack_back());
             }
             return smart_blob{nil_blob_result()};
-        } catch (...) {
-            GLOBAL_LOG_ERROR()
-                << "Exception in annium_callable: %1%"_fmt %
-                        boost::current_exception_diagnostic_information();
-            return smart_blob{error_blob_result(
-                boost::current_exception_diagnostic_information())};
-        }
+        });
     }
 };
 
