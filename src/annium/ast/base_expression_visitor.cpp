@@ -1121,8 +1121,14 @@ base_expression_visitor::result_type base_expression_visitor::operator()(binary_
         return this->operator()(builtin_qnid::modulo, be.args);
     case binary_operator_type::BIT_OR:
         return this->operator()(builtin_qnid::bit_or, be.args);
+    case binary_operator_type::BIT_XOR:
+        return this->operator()(builtin_qnid::bit_xor, be.args);
     case binary_operator_type::BIT_AND:
         return this->operator()(builtin_qnid::bit_and, be.args);
+    case binary_operator_type::SHIFT_LEFT:
+        return this->operator()(builtin_qnid::shift_left, be.args);
+    case binary_operator_type::SHIFT_RIGHT:
+        return this->operator()(builtin_qnid::shift_right, be.args);
     case binary_operator_type::CONCAT:
         return this->operator()(builtin_qnid::string_concat, be.args);
     case binary_operator_type::LOGIC_AND:

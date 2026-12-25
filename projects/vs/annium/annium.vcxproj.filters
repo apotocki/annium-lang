@@ -279,6 +279,9 @@
     <ClCompile Include="..\..\..\src\annium\functional\general\bool_bit_or_pattern.cpp">
       <Filter>annium\functional\general</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\src\annium\functional\general\bool_bit_xor_pattern.cpp">
+      <Filter>annium\functional\general</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\src\annium\functional\general\runtime_cast_pattern.cpp">
       <Filter>annium\functional\general</Filter>
     </ClCompile>
@@ -388,6 +391,12 @@
       <Filter>annium\entities\literals</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_or_pattern.cpp">
+      <Filter>annium\entities\literals</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_xor_pattern.cpp">
+      <Filter>annium\entities\literals</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_shift_pattern.cpp">
       <Filter>annium\entities\literals</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_promotion.cpp">
@@ -698,6 +707,9 @@
     <ClInclude Include="..\..\..\src\annium\functional\general\bool_bit_or_pattern.hpp">
       <Filter>annium\functional\general</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\functional\general\bool_bit_xor_pattern.hpp">
+      <Filter>annium\functional\general</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\src\annium\functional\general\runtime_cast_pattern.hpp">
       <Filter>annium\functional\general</Filter>
     </ClInclude>
@@ -816,6 +828,12 @@
       <Filter>annium\entities\literals</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_or_pattern.hpp">
+      <Filter>annium\entities\literals</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_xor_pattern.hpp">
+      <Filter>annium\entities\literals</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_shift_pattern.hpp">
       <Filter>annium\entities\literals</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_promotion.hpp">

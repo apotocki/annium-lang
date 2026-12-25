@@ -168,6 +168,9 @@ POINT                    "."
 UNDERSCORE               "_"
 BITOR                    "|"
 AMPERSAND                "&"
+EXCL                     "^"
+LEFTSHIFT                "<<"
+RIGHTSHIFT               ">>"
 EXCLPT                   "!"
 QMARK                    "?"
 PLUS                     "+"
@@ -217,8 +220,6 @@ PTAST                   ".*"
 
 DBLPLUS                 "++"
 DBLMINUS                "--"
-LEFTSHIFT               "<<"
-RIGHTSHIFT              ">>"
 LE                      "<="
 GE                      ">="
 
@@ -240,7 +241,6 @@ SLASH                   "/"
 PERCENT                 "%"
 
 TILDA                   "~"
-EXCL                    "^"
 
 DOLLAR                  "$"
 
@@ -374,6 +374,9 @@ HASHTAG					"#"
 	{UNDERSCORE}		       { variant_emplace(location); return (annium_lang::parser::token::UNDERSCORE); }
 	{BITOR}				       { variant_emplace(location); return (annium_lang::parser::token::BITOR); }
 	{AMPERSAND}                { variant_emplace(location); return (annium_lang::parser::token::AMPERSAND); }
+	{EXCL}                     { variant_emplace(location); return (annium_lang::parser::token::EXCL); }
+	{LEFTSHIFT}                { variant_emplace(location); return (annium_lang::parser::token::LEFTSHIFT); }
+	{RIGHTSHIFT}               { variant_emplace(location); return (annium_lang::parser::token::RIGHTSHIFT); }
 	{EXCLPT}                   { variant_emplace(location); return (annium_lang::parser::token::EXCLPT); }
 	{QMARK}                    { variant_emplace(location); return (annium_lang::parser::token::QMARK); }
 	{DBLCOLON}                 { return (annium_lang::parser::token::DBLCOLON); }

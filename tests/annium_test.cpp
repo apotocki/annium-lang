@@ -247,6 +247,40 @@ void annium_reload_test()
     }
 }
 
+// code that must fail, at compile time or at run time, and what the error says
+void annium_error_test()
+{
+    static constexpr std::pair<string_view, string_view> cases[] = {
+        // a shift count: a constant is checked at compile time
+        { "let r = 1 << -1;"sv, "a shift count can't be negative"sv },
+        { "let a: i32 = runtime_cast(1); let r = a >> -1;"sv, "a shift count can't be negative"sv },
+        { "let n: i8 = runtime_cast(-1); let r = 1 << n;"sv, "a shift count can't be negative"sv },
+        { "let n: integer = runtime_cast(-100000000000000000000); let a: u8 = runtime_cast(1); let r = a >> n;"sv, "a shift count can't be negative"sv },
+        { "let r = 1 << 1048577;"sv, "more than 1048576 bits"sv },
+        { "let a: integer = runtime_cast(1); let r = a << 1048577;"sv, "more than 1048576 bits"sv },
+        { "let n: integer = runtime_cast(100000000000000000000); let r = 1 << n;"sv, "more than 1048576 bits"sv },
+        // the operands are integers (and bools for ^)
+        { "let r = 1.5 << 1;"sv, "an integer type"sv },
+        { "let r = 1 << 1.5;"sv, "an integer type"sv },
+        { "let a: f64 = runtime_cast(1.5); let r = a >> 1;"sv, "an integer type"sv },
+        { "let a: decimal = runtime_cast(1.5); let r = a ^ 1;"sv, "an integer type"sv },
+        { "let r = \"a\" << 1;"sv, "an integer type"sv },
+        { "let r = true << 1;"sv, "an integer type"sv },
+        { "let r = \"a\" ^ \"b\";"sv, "an integer type"sv },
+        { "let r = true ^ 1;"sv, "a bool value"sv },
+    };
+    for (auto const& [code, message] : cases) {
+        auto ml = std::make_shared<final_view_model<annium_test_model>>();
+        std::string what;
+        try {
+            ml->load_code(code);
+        } catch (std::exception const& e) {
+            what = e.what();
+        }
+        BOOST_CHECK_MESSAGE(what.find(message) != std::string::npos, code << ": expected an error with '" << message << "', got: " << what);
+    }
+}
+
 void annium_suite_test()
 {
     try {
@@ -336,7 +370,9 @@ void annium_suite_test()
         ++test_index;
     }
 
-    annium_reload_test(); // needs the services above
+    // these need the services above
+    annium_reload_test();
+    annium_error_test();
 
     } catch (std::exception const&) {
         std::cout << "Exception: \n" << boost::current_exception_diagnostic_information() << "\n";

@@ -123,6 +123,9 @@ class arena;
     ((modulo, "__modulo"))                 \
     ((bit_or, "__bit_or"))                 \
     ((bit_and, "__bit_and"))               \
+    ((bit_xor, "__bit_xor"))               \
+    ((shift_left, "__shift_left"))         \
+    ((shift_right, "__shift_right"))       \
     ((logical_not, "logical_not"))         \
     ((logical_and, "__and"))               \
     ((logical_or, "__or"))                 \
@@ -221,8 +224,12 @@ enum class builtin_eid : entity_identifier::value_type
     modulo_numeric, // builtin ::__mod_numeric(runtime, runtime) -- generic numeric modulo, see numeric_literal_mod_pattern
     bitand_numeric, // builtin ::__bit_and_numeric(runtime, runtime) -- generic integral bitwise AND, see numeric_literal_bit_and_pattern
     bitor_numeric, // builtin ::__bit_or_numeric(runtime, runtime) -- generic integral bitwise OR, see numeric_literal_bit_or_pattern
+    bitxor_numeric, // builtin ::__bit_xor_numeric(runtime, runtime) -- generic integral bitwise XOR, see numeric_literal_bit_xor_pattern
+    shift_left_numeric, // builtin ::__shift_left_numeric(runtime value, runtime count, runtime u32) -- the last one is the builtin_eid of the value's type, see numeric_literal_shift_pattern
+    shift_right_numeric, // builtin ::__shift_right_numeric(runtime value, runtime count, runtime u32) -- the same for `>>`
     bitand_bool, // builtin ::__bit_and_bool(runtime bool, runtime bool)->bool -- non-short-circuiting bitwise AND, see bool_bit_and_pattern
     bitor_bool, // builtin ::__bit_or_bool(runtime bool, runtime bool)->bool -- non-short-circuiting bitwise OR, see bool_bit_or_pattern
+    bitxor_bool, // builtin ::__bit_xor_bool(runtime bool, runtime bool)->bool -- bitwise XOR, see bool_bit_xor_pattern
     ref_of, // builtin ::__ref_of(runtime integer) -- given a variable's absolute stack index, pushes a NEW blob_reference pointing at it (the variable's own slot is left untouched), see ref_implicit_cast_pattern
     ref_get, // builtin ::__ref_get(runtime ref(T))-> T -- dereferences a ref(T), backs bootstrap.ann's `get`
     ref_set, // builtin ::__ref_set(runtime ref(T), runtime T) -- writes through a ref(T), backs bootstrap.ann's `set`

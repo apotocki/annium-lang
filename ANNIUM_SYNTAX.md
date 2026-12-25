@@ -144,6 +144,18 @@ In practice this matches how it's actually written in `bootstrap.ann`'s `min`/`m
 - **A constant left operand selects the result at compile time.** The operand it makes unreachable isn't analyzed at all, like the dead branch of an `if` with a constant condition: `false && unknown_name` compiles. Behind a runtime left operand every error is reported.
 - `__and(a, b)` and `__or(a, b)` are the same functions called directly. A script may overload them for its own types; the arguments of such an overload are evaluated before the call, as of any function.
 
+## Bitwise operators and shifts
+
+`a & b`, `a | b`, `a ^ b`, `a << n`, `a >> n` work on the integers (`i8`..`u64`, `integer`); floats and `decimal` are rejected. `&`, `|` and `^` also take two `bool`s and give a `bool`. (`|` of types makes a union, `&` of tuple types concatenates them.) There are no compound forms (`&=`, `<<=`, ...).
+
+- **`&`, `|`, `^`** join the types of the operands as `+` does; a literal adapts to the type of the other operand. A negative `integer` behaves as its two's complement without end, the same as the fixed-width types: `-1 & 255 == 255`.
+- **`<<`, `>>`** have the type of `a`; the type of `n` doesn't matter. A bare literal is an `integer`, so `1 << n` is an `integer` too.
+  - `<<` drops the bits that don't fit into a fixed-width type and loses nothing on `integer`.
+  - `>>` rounds down: `-5 >> 1 == -3`. It is arithmetic for the signed types and `integer`, logical for the unsigned ones.
+  - An `n` of the width of `a` or more is fine: `<<` gives 0, `>>` gives 0, or -1 for a negative `a`.
+  - A negative `n` is an error, and so is `integer << n` with `n` over 1048576 (2^20), which would allocate a lot of memory for an `n` out of a broken file. Both are reported at compile time if `n` is a constant, otherwise at run time.
+- **Precedence**, from loose to tight: `||`, `&&`, `|`, `^`, `&`, comparisons, `..`, shifts, `+ -`, `* / %`. As in C, `a & 3 == 1` is `a & (3 == 1)`; but `..` is looser than the shifts.
+
 ## `extern fn`
 
 ```

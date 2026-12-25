@@ -73,8 +73,8 @@ void annium_lang::parser::error(const location_type& loc, const std::string& msg
 
 %token DBLPLUS              "`++`"
 %token DBLMINUS             "`--`"
-%token LEFTSHIFT            "`<<`"
-%token RIGHTSHIFT           "`>>`"
+%token <resource_location> LEFTSHIFT            "`<<`"
+%token <resource_location> RIGHTSHIFT           "`>>`"
 %token <resource_location> EQ                   "`==`"
 %token <resource_location> NE                   "`!=`"
 %token <resource_location> LESS                 "`<`"
@@ -115,7 +115,7 @@ void annium_lang::parser::error(const location_type& loc, const std::string& msg
 %token <resource_location> BITOR      "`|`"
 %token <resource_location> EXCLPT     "`!`" 
 %token TILDA                "`~`"
-%token EXCL                 "`^`"
+%token <resource_location> EXCL       "`^`"
 %token COMMA                ","
 %token DOLLAR               "`$`"
 %token <resource_location> QMARK      "`?`"
@@ -205,6 +205,9 @@ void annium_lang::parser::error(const location_type& loc, const std::string& msg
 // 12 priority
 %left BITOR
 
+// 11 priority
+%left EXCL
+
 // 10 priority
 %left AMPERSAND
 
@@ -213,6 +216,7 @@ void annium_lang::parser::error(const location_type& loc, const std::string& msg
 
 // 6 priority
 %left CONCAT
+%left LEFTSHIFT RIGHTSHIFT
 %left PLUS MINUS
 
 // 5 priority
@@ -1193,6 +1197,11 @@ syntax-expression-base:
     | syntax-expression[larg] MINUS syntax-expression[rarg]
         { $$ = syntax_expression{ std::move($MINUS), binary_expression{ binary_operator_type::MINUS, ctx.make_span_for_args<opt_named_expression_t>(std::move($larg), std::move($rarg)) } }; }
 
+    | syntax-expression[larg] LEFTSHIFT syntax-expression[rarg]
+        { $$ = syntax_expression{ std::move($LEFTSHIFT), binary_expression{ binary_operator_type::SHIFT_LEFT, ctx.make_span_for_args<opt_named_expression_t>(std::move($larg), std::move($rarg)) } }; }
+    | syntax-expression[larg] RIGHTSHIFT syntax-expression[rarg]
+        { $$ = syntax_expression{ std::move($RIGHTSHIFT), binary_expression{ binary_operator_type::SHIFT_RIGHT, ctx.make_span_for_args<opt_named_expression_t>(std::move($larg), std::move($rarg)) } }; }
+
 //////////////////////////// 9 priority
     | syntax-expression[larg] EQ syntax-expression[rarg]
         { $$ = syntax_expression{ std::move($EQ), binary_expression{ binary_operator_type::EQ, ctx.make_span_for_args<opt_named_expression_t>(std::move($larg), std::move($rarg)) } }; }
@@ -1211,6 +1220,10 @@ syntax-expression-base:
 //////////////////////////// 10 priority
     | syntax-expression[larg] AMPERSAND syntax-expression[rarg]
         { $$ = syntax_expression{ std::move($AMPERSAND), binary_expression{ binary_operator_type::BIT_AND, ctx.make_span_for_args<opt_named_expression_t>(std::move($larg), std::move($rarg)) } }; }
+
+//////////////////////////// 11 priority
+    | syntax-expression[larg] EXCL syntax-expression[rarg]
+        { $$ = syntax_expression{ std::move($EXCL), binary_expression{ binary_operator_type::BIT_XOR, ctx.make_span_for_args<opt_named_expression_t>(std::move($larg), std::move($rarg)) } }; }
 
 //////////////////////////// 12 priority
     | syntax-expression[larg] BITOR syntax-expression[rarg]

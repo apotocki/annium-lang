@@ -814,3 +814,16 @@ prints each new entity for its `debug_name`, so with the assertions of libstdc++
 it aborted in the constructor of `environment`, before any script. In other builds it was a silent undefined behavior.
 
 **Fix:** `sgn.result` is checked first, as `environment::print_to(entity_signature)` does.
+
+## `&` and `|` of a negative `integer` were wrong
+
+**File:** numetron's `include/numetron/integer_view_arithmetic.hpp` (`binand`, `binor`, `binxor`, `binnot`, `shift_right`)
+
+numetron keeps an integer as a sign and a magnitude. The bitwise functions combined the magnitudes and gave the result the
+product of the signs, so `-1 & 255` was -1 (255 for the fixed-width types), `-6 | 3` was -7 instead of -5. `shift_right`
+shifted the magnitude, rounding towards zero: `-1 >> 1` was 0; it also truncated a 64-bit count to 32 bits. `binnot`
+inverted the limbs of the magnitude, and returned no limbs for 0. `&` and `|` of `integer` had only been tested on
+non-negative values.
+
+**Fix (numetron):** with a negative operand the functions work on the two's complement, extended without end;
+`shift_right` rounds down. Tested against GMP (`tests/bitwise_test.cpp`); annium's cases are in `shifts.ann`.

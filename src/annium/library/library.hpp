@@ -58,6 +58,10 @@ void annium_operator_bitand_numeric(vm::context&);
 void annium_operator_bitor_numeric(vm::context&);
 void annium_operator_bitand_bool(vm::context&);
 void annium_operator_bitor_bool(vm::context&);
+void annium_operator_bitxor_numeric(vm::context&);
+void annium_operator_bitxor_bool(vm::context&);
+void annium_operator_shift_left_numeric(vm::context&);
+void annium_operator_shift_right_numeric(vm::context&);
 void annium_divide_decimal_rounded(vm::context&);
 
 void annium_to_integer(vm::context&);

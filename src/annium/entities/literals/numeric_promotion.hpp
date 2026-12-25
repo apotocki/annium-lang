@@ -87,6 +87,24 @@ smart_blob bit_and_numeric(smart_blob const& lhs, smart_blob const& rhs, builtin
 // Same shape as bit_and_numeric, but lhs | rhs.
 smart_blob bit_or_numeric(smart_blob const& lhs, smart_blob const& rhs, builtin_eid result_type);
 
+// Same shape as bit_and_numeric, but lhs ^ rhs.
+smart_blob bit_xor_numeric(smart_blob const& lhs, smart_blob const& rhs, builtin_eid result_type);
+
+enum class shift_direction : uint8_t { left, right };
+
+// `integer << count` loses nothing, so its count is limited: it can come from a hostile file, and the result takes
+// count / 8 bytes. (`>>` and the shifts of the fixed-width types take a count of any size.)
+inline constexpr uint32_t max_integer_left_shift = 1u << 20;
+
+// Why a value of the type `value_type` can't be shifted by `count`, or an empty string if it can.
+string_view shift_count_error(numetron::integer_view count, builtin_eid value_type, shift_direction dir) noexcept;
+
+// value << count or value >> count. Unlike the operations above the operands aren't joined: the result has the type of
+// the value (`value_type`, an integral one), `count` is of any integral type and must have passed shift_count_error.
+// `<<` on a fixed-width type drops the bits that don't fit. `>>` rounds down: it is arithmetic for the signed types and
+// `integer`, logical for the unsigned ones. A count of the width or more gives what shifting bit by bit would.
+smart_blob shift_numeric(smart_blob const& value, numetron::integer_view count, builtin_eid value_type, shift_direction dir);
+
 // Attempts an exact constexpr `decimal / decimal` division. Unlike +, -, * (see divide_numeric's
 // comment), decimal division has no general definition here: most quotients (e.g. 1/3) don't have
 // a finite base-10 representation. Thin wrapper around numetron::try_divide_exact (basic_decimal.hpp)

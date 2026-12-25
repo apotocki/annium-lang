@@ -500,6 +500,95 @@ smart_blob bit_or_numeric(smart_blob const& lhs, smart_blob const& rhs, builtin_
     }
 }
 
+smart_blob bit_xor_numeric(smart_blob const& lhs, smart_blob const& rhs, builtin_eid result_type)
+{
+    switch (result_type) {
+    case builtin_eid::i8:
+        return i8_blob_result(static_cast<int8_t>(lhs.as<int8_t>() ^ rhs.as<int8_t>()));
+    case builtin_eid::u8:
+        return ui8_blob_result(static_cast<uint8_t>(lhs.as<uint8_t>() ^ rhs.as<uint8_t>()));
+    case builtin_eid::i16:
+        return i16_blob_result(static_cast<int16_t>(lhs.as<int16_t>() ^ rhs.as<int16_t>()));
+    case builtin_eid::u16:
+        return ui16_blob_result(static_cast<uint16_t>(lhs.as<uint16_t>() ^ rhs.as<uint16_t>()));
+    case builtin_eid::i32:
+        return i32_blob_result(static_cast<int32_t>(lhs.as<int32_t>() ^ rhs.as<int32_t>()));
+    case builtin_eid::u32:
+        return ui32_blob_result(static_cast<uint32_t>(lhs.as<uint32_t>() ^ rhs.as<uint32_t>()));
+    case builtin_eid::i64:
+        return i64_blob_result(static_cast<int64_t>(lhs.as<int64_t>() ^ rhs.as<int64_t>()));
+    case builtin_eid::u64:
+        return ui64_blob_result(static_cast<uint64_t>(lhs.as<uint64_t>() ^ rhs.as<uint64_t>()));
+    case builtin_eid::integer: {
+        auto diff = lhs.as<numetron::integer>() ^ rhs.as<numetron::integer_view>();
+        return smart_blob{ bigint_blob_result(diff) }.allocate();
+    }
+    default:
+        // See bit_and_numeric's comment: numeric_literal_bit_xor_pattern rejects non-integral
+        // operands before this function is ever reached.
+        THROW_INTERNAL_ERROR("bit_xor_numeric: unsupported result type"sv);
+    }
+}
+
+string_view shift_count_error(numetron::integer_view count, builtin_eid value_type, shift_direction dir) noexcept
+{
+    static_assert(max_integer_left_shift == 1048576); // the message below
+    if (count.sgn() < 0) return "a shift count can't be negative"sv;
+    if (dir == shift_direction::left && value_type == builtin_eid::integer && count > max_integer_left_shift) {
+        return "an integer can't be shifted left by more than 1048576 bits"sv;
+    }
+    return {};
+}
+
+namespace {
+
+template <std::integral T>
+T shift_fixed_width(T value, uint64_t count, shift_direction dir) noexcept
+{
+    constexpr uint64_t width = sizeof(T) * 8;
+    if (dir == shift_direction::left) {
+        return count < width ? static_cast<T>(static_cast<uint64_t>(value) << count) : T{ 0 };
+    }
+    // arithmetic for a signed type, logical for an unsigned one
+    if (count < width) return static_cast<T>(value >> count);
+    return value < T{ 0 } ? static_cast<T>(-1) : T{ 0 };
+}
+
+} // anonymous namespace
+
+smart_blob shift_numeric(smart_blob const& value, numetron::integer_view count, builtin_eid value_type, shift_direction dir)
+{
+    BOOST_ASSERT(shift_count_error(count, value_type, dir).empty());
+    uint64_t const n = count.is_fit<uint64_t>() ? static_cast<uint64_t>(count) : (std::numeric_limits<uint64_t>::max)();
+
+    switch (value_type) {
+    case builtin_eid::i8:
+        return i8_blob_result(shift_fixed_width(value.as<int8_t>(), n, dir));
+    case builtin_eid::u8:
+        return ui8_blob_result(shift_fixed_width(value.as<uint8_t>(), n, dir));
+    case builtin_eid::i16:
+        return i16_blob_result(shift_fixed_width(value.as<int16_t>(), n, dir));
+    case builtin_eid::u16:
+        return ui16_blob_result(shift_fixed_width(value.as<uint16_t>(), n, dir));
+    case builtin_eid::i32:
+        return i32_blob_result(shift_fixed_width(value.as<int32_t>(), n, dir));
+    case builtin_eid::u32:
+        return ui32_blob_result(shift_fixed_width(value.as<uint32_t>(), n, dir));
+    case builtin_eid::i64:
+        return i64_blob_result(shift_fixed_width(value.as<int64_t>(), n, dir));
+    case builtin_eid::u64:
+        return ui64_blob_result(shift_fixed_width(value.as<uint64_t>(), n, dir));
+    case builtin_eid::integer: {
+        numetron::integer v = value.as<numetron::integer>();
+        v = dir == shift_direction::left ? v << n : v >> n;
+        return smart_blob{ bigint_blob_result(v) }.allocate();
+    }
+    default:
+        // numeric_literal_shift_pattern rejects a value of any other type
+        THROW_INTERNAL_ERROR("shift_numeric: unsupported value type"sv);
+    }
+}
+
 std::optional<numetron::decimal> try_divide_decimal_constexpr(numetron::decimal_view lhs, numetron::decimal_view rhs)
 {
     // The actual algorithm now lives in numetron itself (numetron::try_divide_exact,

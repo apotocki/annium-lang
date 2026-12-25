@@ -77,6 +77,8 @@
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_mod_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_and_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_or_pattern.cpp" />
+    <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_xor_pattern.cpp" />
+    <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_literal_shift_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_promotion.cpp" />
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\entities\literals\numeric_cast_constexpr_pattern.cpp" />
@@ -132,6 +134,7 @@
     <ClCompile Include="..\..\..\src\annium\functional\general\bool_bit_and_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\functional\general\logical_and_or_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\functional\general\bool_bit_or_pattern.cpp" />
+    <ClCompile Include="..\..\..\src\annium\functional\general\bool_bit_xor_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\functional\general\create_identifier_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\functional\general\deref_pattern.cpp" />
     <ClCompile Include="..\..\..\src\annium\functional\general\ref_pattern.cpp" />
@@ -230,6 +233,8 @@
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_mod_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_and_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_or_pattern.hpp" />
+    <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_bit_xor_pattern.hpp" />
+    <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_literal_shift_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_promotion.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\entities\literals\numeric_cast_constexpr_pattern.hpp" />
@@ -290,6 +295,7 @@
     <ClInclude Include="..\..\..\src\annium\functional\general\bool_bit_and_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\functional\general\logical_and_or_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\functional\general\bool_bit_or_pattern.hpp" />
+    <ClInclude Include="..\..\..\src\annium\functional\general\bool_bit_xor_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\functional\general\create_identifier_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\functional\general\deref_pattern.hpp" />
     <ClInclude Include="..\..\..\src\annium\functional\general\ref_pattern.hpp" />

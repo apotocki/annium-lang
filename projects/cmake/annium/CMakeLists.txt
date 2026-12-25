@@ -127,6 +127,8 @@ set (LIBRARY_SOURCES
     ${ANNIUM_SRC}/annium/entities/literals/numeric_literal_mod_pattern.cpp
     ${ANNIUM_SRC}/annium/entities/literals/numeric_literal_bit_and_pattern.cpp
     ${ANNIUM_SRC}/annium/entities/literals/numeric_literal_bit_or_pattern.cpp
+    ${ANNIUM_SRC}/annium/entities/literals/numeric_literal_bit_xor_pattern.cpp
+    ${ANNIUM_SRC}/annium/entities/literals/numeric_literal_shift_pattern.cpp
     ${ANNIUM_SRC}/annium/entities/literals/numeric_promotion.cpp
     ${ANNIUM_SRC}/annium/entities/literals/numeric_pattern.cpp
     ${ANNIUM_SRC}/annium/entities/literals/numeric_cast_constexpr_pattern.cpp
@@ -177,6 +179,7 @@ set (LIBRARY_SOURCES
     ${ANNIUM_SRC}/annium/functional/general/bool_bit_and_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/logical_and_or_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/bool_bit_or_pattern.cpp
+    ${ANNIUM_SRC}/annium/functional/general/bool_bit_xor_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/create_identifier_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/deref_pattern.cpp
     ${ANNIUM_SRC}/annium/functional/general/ref_pattern.cpp

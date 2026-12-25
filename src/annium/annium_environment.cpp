@@ -33,6 +33,7 @@
 #include "annium/functional/general/bool_bit_and_pattern.hpp"
 #include "annium/functional/general/logical_and_or_pattern.hpp"
 #include "annium/functional/general/bool_bit_or_pattern.hpp"
+#include "annium/functional/general/bool_bit_xor_pattern.hpp"
 #include "annium/functional/general/is_const_pattern.hpp"
 #include "annium/functional/general/create_identifier_pattern.hpp"
 
@@ -48,6 +49,8 @@
 #include "annium/entities/literals/numeric_literal_mod_pattern.hpp"
 #include "annium/entities/literals/numeric_literal_bit_and_pattern.hpp"
 #include "annium/entities/literals/numeric_literal_bit_or_pattern.hpp"
+#include "annium/entities/literals/numeric_literal_bit_xor_pattern.hpp"
+#include "annium/entities/literals/numeric_literal_shift_pattern.hpp"
 
 #include "annium/entities/literals/string/string_implicit_cast_pattern.hpp"
 #include "annium/entities/literals/string/string_concat_pattern.hpp"
@@ -1621,6 +1624,16 @@ environment::environment()
     bit_and_fnl.push(make_shared<numeric_literal_bit_and_pattern>());
     bit_and_fnl.push(make_shared<bool_bit_and_pattern>());
 
+    functional& bit_xor_fnl = fregistry_resolve(get(builtin_qnid::bit_xor));
+    bit_xor_fnl.push(make_shared<numeric_literal_bit_xor_pattern>());
+    bit_xor_fnl.push(make_shared<bool_bit_xor_pattern>());
+
+    functional& shift_left_fnl = fregistry_resolve(get(builtin_qnid::shift_left));
+    shift_left_fnl.push(make_shared<numeric_literal_shift_pattern>(shift_direction::left));
+
+    functional& shift_right_fnl = fregistry_resolve(get(builtin_qnid::shift_right));
+    shift_right_fnl.push(make_shared<numeric_literal_shift_pattern>(shift_direction::right));
+
     // apply(union(...), visitor) -> auto  
     functional& apply_fnl = fregistry_resolve(get(builtin_qnid::apply));
     apply_fnl.push(make_shared<union_apply_pattern>());
@@ -1808,6 +1821,10 @@ environment::environment()
     builtin_eids_[(size_t)builtin_eid::bitor_numeric] = set_builtin_extern("__bit_or_numeric(runtime @numeric, runtime @numeric)->any"sv, &annium_operator_bitor_numeric);
     builtin_eids_[(size_t)builtin_eid::bitand_bool] = set_builtin_extern("__bit_and_bool(runtime bool, runtime bool)->bool"sv, &annium_operator_bitand_bool);
     builtin_eids_[(size_t)builtin_eid::bitor_bool] = set_builtin_extern("__bit_or_bool(runtime bool, runtime bool)->bool"sv, &annium_operator_bitor_bool);
+    builtin_eids_[(size_t)builtin_eid::bitxor_numeric] = set_builtin_extern("__bit_xor_numeric(runtime @numeric, runtime @numeric)->any"sv, &annium_operator_bitxor_numeric);
+    builtin_eids_[(size_t)builtin_eid::bitxor_bool] = set_builtin_extern("__bit_xor_bool(runtime bool, runtime bool)->bool"sv, &annium_operator_bitxor_bool);
+    builtin_eids_[(size_t)builtin_eid::shift_left_numeric] = set_builtin_extern("__shift_left_numeric(runtime @numeric, runtime @numeric, runtime u32)->any"sv, &annium_operator_shift_left_numeric);
+    builtin_eids_[(size_t)builtin_eid::shift_right_numeric] = set_builtin_extern("__shift_right_numeric(runtime @numeric, runtime @numeric, runtime u32)->any"sv, &annium_operator_shift_right_numeric);
 
     // __isubtract: kept under its own private qname (distinct from the public "__minus" operator,
     // same reasoning as __unary_minus) purely so array_from_iterator_make_pattern.cpp can invoke it
