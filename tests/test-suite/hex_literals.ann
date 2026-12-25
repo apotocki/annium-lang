@@ -1,0 +1,41 @@
+// 0x and hex digits: the same integer constant as its decimal form
+
+assert_equal(0xFF, 255);
+assert_equal(0Xff, 255);
+assert_equal(0xDeadBeef, 3735928559);
+assert_equal(0x0, 0);
+assert_equal(0x0123456789, 4886718345);
+assert_equal(0xabcdef, 11259375);
+assert_equal(0xABCDEF, 11259375);
+assert_equal(-0x80, -128);
+assert_equal(to_string(0x7fffffffffffffff), "9223372036854775807");
+
+// beyond a machine word
+assert_equal(0xFFFFFFFFFFFFFFFF, 18446744073709551615);
+assert_equal(0x10000000000000000, 18446744073709551616);
+assert_equal(0x123456789abcdef0123456789ABCDEF0, 24197857203266734864793317670504947440);
+
+// leading zeros don't matter, however many
+assert_equal(0x00FF, 255);
+assert_equal(0x00000000000000000000000000000000000000FF, 255);
+assert_equal(0x0000000000000000000000000000000000000000, 0);
+assert_equal(0x000000000000000000010000000000000000, 18446744073709551616);
+assert_equal(0x00000000000000000000000000000005 + runtime_cast(1), 6);
+
+// typed as a decimal literal is
+let b: u8 = 0xFF;
+assert_equal(b, 255);
+let q: u64 = 0xFFFFFFFFFFFFFFFF;
+assert_equal(q, 18446744073709551615);
+let rb: u8 = runtime_cast(0xA5);
+assert_equal(rb & 0x0F, 5);
+assert_equal((rb >> 4) & 0xF, 10);
+assert_equal(rb ^ 0xFF, 0x5A);
+
+// e is a digit, not an exponent
+assert_equal(0x1e+5, 35);
+assert_equal(0x1E-0xE, 16);
+assert_equal(0x1f*2, 62);
+let a = [0x10, 0x20, 0x30];
+assert_equal(a[0x1], 32);
+assert_equal("n" .. to_string(0xFF), "n255");

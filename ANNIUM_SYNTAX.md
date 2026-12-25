@@ -20,6 +20,10 @@ From `ANNIUM_BUILTIN_QNAMES_SEQ` / `ANNIUM_BUILTIN_TYPES_SEQ` (`src/annium/envir
 | `typename` | the type of types — see "typename-mode parameters" below |
 | `tuple`, `array`, `function`, `functor`, `union` | compound/structural type constructors |
 
+## Integer literals
+
+Decimal (`255`) or hexadecimal: `0x` or `0X` and at least one hex digit of either case (`0xFF`, `0Xff`). Both are the same `integer` constant of any size, so a hexadecimal literal fits wherever a decimal one does. The sign is the unary minus (`-0x80`). `e` is a digit there, not an exponent: `0x1e+5` is `0x1e + 5`. A hexadecimal literal has no fraction. Tests: `tests/test-suite/hex_literals.ann`.
+
 ## String literals
 
 `"..."` or `'...'`. A `string` holds UTF-8 bytes; the source text between the quotes is taken as is (UTF-8), except for the escape sequences `\"`, `\'`, `\\`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t` and `\uXXXX` — a UTF-16 code unit in four hex digits, written as a surrogate pair (`"😀"`) for a code point above U+FFFF, stored as its UTF-8 bytes. Any other `\` sequence is a lexical error (`annium.l`, `<STR>`/`<STR2>`; the value is built by `normilize_json_string`, sonia-prime's `parsers/utility.hpp`). Tests: `tests/test-suite/string_literals.ann`.

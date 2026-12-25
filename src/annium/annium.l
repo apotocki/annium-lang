@@ -105,6 +105,7 @@ RESERVED_IDENTIFIER		$([$0]|([1-9][0-9]*))
 CT_IDENTIFIER			#{IDENTIFIER}
 
 INTEGER                 [0-9]+
+HEX_INTEGER             0[xX][0-9a-fA-F]+
 EXPONENT                [eE][+-]?[0-9]+
 /*DECIMAL                 ([0-9]+"."?|[0-9]*"."[0-9]+){EXPONENT}?*/
 DECIMAL                 [0-9]+"."?[0-9]*{EXPONENT}?
@@ -417,7 +418,7 @@ HASHTAG					"#"
 		return (annium_lang::parser::token::CT_IDENTIFIER);
 	}
 
-	{INTEGER} {
+	{INTEGER}|{HEX_INTEGER} {
 		variant_emplace(annotated_integer_view{ ctx.make_integer_view(text_view), location });
 		return (annium_lang::parser::token::INTEGER);
 	}

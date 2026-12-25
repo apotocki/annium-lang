@@ -107,6 +107,10 @@
     "output": ""
   },
   {
+    "src": "hex_literals.ann",
+    "output": ""
+  },
+  {
     "src": "bitwise.ann",
     "output": ""
   },

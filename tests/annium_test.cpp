@@ -321,6 +321,9 @@ void annium_error_test()
         { "let r = true << 1;"sv, "an integer type"sv },
         { "let r = \"a\" ^ \"b\";"sv, "an integer type"sv },
         { "let r = true ^ 1;"sv, "a bool value"sv },
+        // a hexadecimal literal needs a digit after 0x, and what follows its digits is a token of its own
+        { "let r = 0x;"sv, "syntax error"sv },
+        { "let r = 0xFG;"sv, "syntax error"sv },
     };
     for (auto const& [code, message] : cases) {
         auto ml = std::make_shared<final_view_model<annium_test_model>>();
