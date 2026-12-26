@@ -4,7 +4,7 @@ A working reference to `.ann` source syntax, built incrementally from reading `s
 
 ## Builtin type keywords
 
-From `ANNIUM_BUILTIN_QNAMES_SEQ` / `ANNIUM_BUILTIN_TYPES_SEQ` (`src/annium/environment.hpp`):
+From `builtin_qnid` (`src/annium/builtin_ids.hpp`) and `builtin_types` (`src/annium/annium_environment.cpp`):
 
 | Keyword | Meaning |
 |---|---|

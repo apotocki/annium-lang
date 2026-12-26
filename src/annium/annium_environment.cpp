@@ -1075,7 +1075,7 @@ struct expr_printer_visitor
 
     void operator()(binary_expression const& be) const
     {
-        ss << "binary("sv << to_string(be.op) << ", "sv;
+        ss << "binary("sv << to_string_view(be.op) << ", "sv;
         (*this)(be.args);
         ss << ')';
     }
@@ -1429,6 +1429,32 @@ entity const& environment::make_union_type_entity(span<entity_identifier> const&
     return make_basic_signatured_entity(std::move(usig));
 }
 
+// the types created first, one after another, so that the builtin_eid of each is the value of its entity_identifier
+static constexpr std::pair<builtin_qnid, builtin_eid> builtin_types[] = {
+    { builtin_qnid::boolean, builtin_eid::boolean },
+    { builtin_qnid::integer, builtin_eid::integer },
+    { builtin_qnid::decimal, builtin_eid::decimal },
+    { builtin_qnid::string, builtin_eid::string },
+    { builtin_qnid::any, builtin_eid::any },
+    { builtin_qnid::i8, builtin_eid::i8 },
+    { builtin_qnid::u8, builtin_eid::u8 },
+    { builtin_qnid::i16, builtin_eid::i16 },
+    { builtin_qnid::u16, builtin_eid::u16 },
+    { builtin_qnid::i32, builtin_eid::i32 },
+    { builtin_qnid::u32, builtin_eid::u32 },
+    { builtin_qnid::i64, builtin_eid::i64 },
+    { builtin_qnid::u64, builtin_eid::u64 },
+    { builtin_qnid::f16, builtin_eid::f16 },
+    { builtin_qnid::f32, builtin_eid::f32 },
+    { builtin_qnid::f64, builtin_eid::f64 },
+};
+
+static_assert([] {
+    size_t eid = (size_t)builtin_eid::typename_;
+    for (auto const& type : builtin_types) { if ((size_t)type.second != ++eid) return false; }
+    return ++eid == (size_t)builtin_eid::void_type;
+}(), "builtin_types lists the types of builtin_eid, in its order");
+
 environment::environment()
     : semantic_expression_list_entry_pool_{ 128, 128 }
     , slregistry_{ identifier_builder_ }
@@ -1439,16 +1465,18 @@ environment::environment()
     , asm_builder_{ std::make_unique<asm_builder_t>(*bvm_) }
 {
     //// ids
-#define ANNIUM_PRINT_ENUM_ASSIGN(r, data, i, elem) \
-    builtin_ids_[(size_t)builtin_id::BOOST_PP_TUPLE_ELEM(2, 0, elem)] = make_identifier(BOOST_PP_TUPLE_ELEM(2, 1, elem));
-    BOOST_PP_SEQ_FOR_EACH_I(ANNIUM_PRINT_ENUM_ASSIGN, _, ANNIUM_BUILTIN_ID_SEQ)
-#undef ANNIUM_PRINT_ENUM_ASSIGN
+    for (size_t i = 0; i < builtin_ids_.size(); ++i) {
+        string_view name = to_string_view(static_cast<builtin_id>(i));
+        BOOST_ASSERT_MSG(!name.empty(), "builtin_ids.gen.hpp is older than builtin_ids.hpp");
+        builtin_ids_[i] = make_identifier(name);
+    }
 
     //// qnids
-#define ANNIUM_PRINT_ENUM_ASSIGN(r, data, i, elem) \
-    builtin_qnids_[(size_t)builtin_qnid::BOOST_PP_TUPLE_ELEM(2, 0, elem)] = make_qname_identifier(BOOST_PP_TUPLE_ELEM(2, 1, elem));
-    BOOST_PP_SEQ_FOR_EACH_I(ANNIUM_PRINT_ENUM_ASSIGN, _, ANNIUM_BUILTIN_QNAMES_SEQ)
-#undef ANNIUM_PRINT_ENUM_ASSIGN
+    for (size_t i = 0; i < builtin_qnids_.size(); ++i) {
+        string_view name = to_string_view(static_cast<builtin_qnid>(i));
+        BOOST_ASSERT_MSG(!name.empty(), "builtin_ids.gen.hpp is older than builtin_ids.hpp");
+        builtin_qnids_[i] = make_qname_identifier(name);
+    }
 
     //// typename entity definition
     entity_signature typename_sig{ get(builtin_qnid::typename_) };
@@ -1456,11 +1484,10 @@ environment::environment()
     builtin_eids_[(size_t)builtin_eid::typename_] = typename_entity.id;
 
     //// builtin types definitions
-#define ANNIUM_PRINT_ENUM_ASSIGN(r, data, elem) \
-    setup_type(builtin_qnid::elem, builtin_eid::elem); \
-    BOOST_ASSERT(get(builtin_eid::elem).value == static_cast<entity_identifier::value_type>(builtin_eid::elem));
-    BOOST_PP_SEQ_FOR_EACH(ANNIUM_PRINT_ENUM_ASSIGN, _, ANNIUM_BUILTIN_TYPES_SEQ)
-#undef ANNIUM_PRINT_ENUM_ASSIGN
+    for (auto [qnid, eid] : builtin_types) {
+        setup_type(qnid, eid);
+        BOOST_ASSERT(get(eid).value == static_cast<entity_identifier::value_type>(eid));
+    }
 
 #if 0
     auto punpack = make_shared<builtin_function_entity>(new_qname_identifier(), (size_t)virtual_stack_machine::builtin_fn::unpack);

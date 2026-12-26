@@ -476,6 +476,24 @@
     <ClInclude Include="..\..\..\src\annium\ast_terms.hpp">
       <Filter>annium</Filter>
     </ClInclude>
+    <CustomBuild Include="..\..\..\src\annium\builtin_ids.hpp">
+      <Filter>annium</Filter>
+    </CustomBuild>
+    <ClInclude Include="..\..\..\src\annium\builtin_ids.hpp">
+      <Filter>annium</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\builtin_ids.gen.hpp">
+      <Filter>annium</Filter>
+    </ClInclude>
+    <CustomBuild Include="..\..\..\src\annium\operator_types.hpp">
+      <Filter>annium</Filter>
+    </CustomBuild>
+    <ClInclude Include="..\..\..\src\annium\operator_types.hpp">
+      <Filter>annium</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\src\annium\operator_types.gen.hpp">
+      <Filter>annium</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\src\annium\auxiliary.hpp">
       <Filter>annium</Filter>
     </ClInclude>

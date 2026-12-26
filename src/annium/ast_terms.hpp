@@ -14,11 +14,6 @@
 #include <tuple>
 #include <variant>
 
-#include <boost/preprocessor/seq/for_each.hpp>
-#include <boost/preprocessor/tuple/elem.hpp>
-#include <boost/preprocessor/stringize.hpp>
-#include <boost/preprocessor/cat.hpp>
-
 #include "sonia/exceptions.hpp"
 #include "sonia/optional.hpp"
 #include "sonia/shared_ptr.hpp"
@@ -29,6 +24,7 @@
 #include "sonia/utility/automatic_polymorphic.hpp"
 
 #include "annium/utility/linked_list.hpp"
+#include "annium/operator_types.hpp"
 #include "terms.hpp"
 #include "annium/semantic_fwd.hpp"
 
@@ -94,58 +90,6 @@ struct annium_fn_type
 };
 
 // ========================================================================
-
-#define ANNIUM_PRINT_SIMPLE_ENUM(r, data, elem) elem,
-
-/*
-#define OPERATOR_ENUM (POSTFIX_INCREMENT)(POSTFIX_DECREMENT)(PERIOD)(ARROW)(DBLCOLON)(POSTFIX_CLOSE_BROKET)(POSTFIX_RIGHTSHIFT) \
-    (PREFIX_INCREMENT)(PREFIX_DECREMENT)(PREFIX_PLUS)(PREFIX_MINUS)(PREFIX_INV)(PREFIX_BITINV)(TYPE_CAST)(PREFIX_DEREF)(PREFIX_ADDRESS)(SIZEOF) \
-    (MBPTR)(PTRMBPTR)\
-    (MUL)(DIV)(MOD)\
-    (LEFTSHIFT)(RIGHTSHIFT)\
-    (LESS)(LE)(GREATER)(GE)\
-    (BITXOR)\
-    (IFF)(ADDASSIGN)(SUBASSIGN)(MULASSIGN)(DIVASSIGN)(MODASSIGN)(LSHIFTSSIGN)(RSHIFTSSIGN)(BITANDASSIGN)(BITORASSIGN)(BITXORASSIGN)(THROW)\
-    (COMMA)
-*/
-
-#define ANNIUM_UNARY_OPERATOR_ENUM (NEGATE)(DEREF)(ELLIPSIS)(MINUS)
-#define ANNIUM_BINARY_OPERATOR_ENUM (ASSIGN)(LOGIC_AND)(LOGIC_OR)(BIT_OR)(BIT_XOR)(BIT_AND)(SHIFT_LEFT)(SHIFT_RIGHT)(CONCAT)(PLUS)(MINUS)(MUL)(DIV)(MOD)(EQ)(NE)(LESS)(LESS_EQ)(GREATER)(GREATER_EQ)(CAST)
-enum class unary_operator_type
-{
-    BOOST_PP_SEQ_FOR_EACH(ANNIUM_PRINT_SIMPLE_ENUM, _, ANNIUM_UNARY_OPERATOR_ENUM)
-};
-
-enum class binary_operator_type
-{
-    BOOST_PP_SEQ_FOR_EACH(ANNIUM_PRINT_SIMPLE_ENUM, _, ANNIUM_BINARY_OPERATOR_ENUM)
-};
-
-template <binary_operator_type Op>
-using binary_operator_t = std::integral_constant<binary_operator_type, Op>;
-
-#define ANNIUM_PRINT_BOP_CASE(r, data, elem) case binary_operator_type::elem: return BOOST_PP_CAT(BOOST_PP_STRINGIZE(elem), sv);
-inline string_view to_string(binary_operator_type op) {
-    switch (op) {
-    BOOST_PP_SEQ_FOR_EACH(ANNIUM_PRINT_BOP_CASE, _, ANNIUM_BINARY_OPERATOR_ENUM)
-    default: return "unknown"sv;
-    }
-}
-
-#define ANNIUM_PRINT_BOP_CASE_VISIT(r, data, elem) case binary_operator_type::elem: return std::forward<VisitorT>(vis)(binary_operator_t<binary_operator_type::elem>{}, std::forward<BinaryExprT>(exp));
-template <typename BinaryExprT, typename VisitorT>
-inline auto annium_binary_switcher(BinaryExprT && exp, VisitorT && vis) {
-    switch (exp.op) {
-    BOOST_PP_SEQ_FOR_EACH(ANNIUM_PRINT_BOP_CASE_VISIT, _, ANNIUM_BINARY_OPERATOR_ENUM)
-    }
-    THROW_INTERNAL_ERROR("unknown binary operator '%1%'"_fmt % to_string(exp.op));
-}
-
-#undef ANNIUM_PRINT_BOP_CASE_VISIT
-#undef ANNIUM_PRINT_BOP_CASE
-#undef ANNIUM_UNARY_OPERATOR_ENUM
-#undef ANNIUM_BINARY_OPERATOR_ENUM
-#undef ANNIUM_PRINT_SIMPLE_ENUM
 
 struct pure_call
 {

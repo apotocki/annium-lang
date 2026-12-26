@@ -6,10 +6,6 @@
 #include <fstream>
 #include <unordered_set>
 
-#include <boost/preprocessor/seq/for_each.hpp>
-#include <boost/preprocessor/seq/for_each_i.hpp>
-#include <boost/preprocessor/tuple/elem.hpp>
-
 #include "sonia/filesystem.hpp"
 #include "sonia/exceptions.hpp"
 
@@ -24,6 +20,7 @@
 #include "dataforge/unicode/utf.hpp"
 #include "dataforge/quark_push_iterator.hpp"
 
+#include "annium/builtin_ids.hpp"
 #include "annium/semantic.hpp"
 #include "annium/vm/run_chain.hpp"
 #include "annium/entities/variable_entity.hpp"
@@ -44,153 +41,12 @@ class builtin_fn_pattern;
 
 class arena;
 
-#define ANNIUM_BUILTIN_ID_SEQ              \
-    ((location, "location"sv))             \
-    ((call_location, "__call_location"sv)) \
-    ((call_wants_reference, "__call_wants_reference"sv)) \
-    ((type, "__type"sv))                   \
-    ((to, "to"sv))                         \
-    ((self, "self"sv))                     \
-    ((size, "size"sv))                     \
-    ((which, "which"sv))                   \
-    ((of, "of"sv))                         \
-    ((from_iterator, "from_iterator"sv))   \
-    ((property, "property"sv))             \
-    ((method, "method"sv))                 \
-    ((object, "object"sv))                 \
-    ((mask, "mask"sv))                     \
-    ((visitor, "visitor"sv))               \
-    ((numargs, "$$"sv))                    \
-    ((init, "init"sv))                     \
-    ((result_wants_reference, "__result_wants_reference"sv))
-
-#define ANNIUM_BUILTIN_QNAMES_SEQ          \
-    ((fn, "__fn"sv))                       \
-    ((idfn, "__id"sv))                     \
-    ((deref, "*"sv))                       \
-    ((ellipsis, "..."sv))                  \
-    ((error, "error"sv))                   \
-    ((assert, "assert"sv))                 \
-    ((typename_, "typename"sv))            \
-    ((tuple, "tuple"sv))                   \
-    ((tuple_project, "tuple_project"sv))   \
-    ((array, "array"sv))                   \
-    ((ref, "ref"sv))                       \
-    ((rebind, "rebind"sv))                 \
-    ((deref_call, "deref_call"sv))         \
-    ((function, "function"sv))             \
-    ((functor, "functor"sv))               \
-    ((data, "data"sv))                     \
-    ((identifier, "__identifier"sv))       \
-    ((qname, "__qname"sv))                 \
-    ((object, "object"sv))                 \
-    ((callable, "callable"sv))             \
-    ((string, "string"sv))                 \
-    ((f16, "f16"sv))                       \
-    ((f32, "f32"sv))                       \
-    ((f64, "f64"sv))                       \
-    ((decimal, "decimal"sv))               \
-    ((i8, "i8"sv))                         \
-    ((u8, "u8"sv))                         \
-    ((i16, "i16"sv))                       \
-    ((u16, "u16"sv))                       \
-    ((i32,  "i32"sv))                      \
-    ((u32, "u32"sv))                       \
-    ((i64,  "i64"sv))                      \
-    ((u64, "u64"sv))                       \
-    ((integer, "integer"sv))               \
-    ((boolean, "bool"sv))                  \
-    ((any, "any"sv))                       \
-    ((union_, "union"sv))                  \
-    ((size, "size"sv))                     \
-    ((typeof, "typeof"sv))                 \
-    ((make_tuple, "make_tuple"sv))         \
-    ((make_array, "make_array"sv))         \
-    ((iterator, "iterator"sv))             \
-    ((has_next, "has_next"sv))             \
-    ((next, "next"sv))                     \
-    ((new_, "new"sv))                      \
-    ((init, "init"sv))                     \
-    ((eq, "equal"sv))                      \
-    ((ne, "not_equal"sv))                  \
-    ((less, "less"sv))                     \
-    ((less_eq, "less_eq"sv))               \
-    ((greater, "greater"sv))               \
-    ((greater_eq, "greater_eq"sv))         \
-    ((plus, "__plus"))                     \
-    ((minus, "__minus"))                   \
-    ((multiply, "__multiply"))             \
-    ((divide, "__divide"))                 \
-    ((modulo, "__modulo"))                 \
-    ((bit_or, "__bit_or"))                 \
-    ((bit_and, "__bit_and"))               \
-    ((bit_xor, "__bit_xor"))               \
-    ((shift_left, "__shift_left"))         \
-    ((shift_right, "__shift_right"))       \
-    ((logical_not, "logical_not"))         \
-    ((logical_and, "__and"))               \
-    ((logical_or, "__or"))                 \
-    ((implicit_cast, "implicit_cast"sv))   \
-    ((runtime_cast, "runtime_cast"sv))     \
-    ((reinterpret, "reinterpret"sv))       \
-    ((get, "get"sv))                       \
-    ((set, "set"sv))                       \
-    ((invoke, "invoke"sv))                 \
-    ((head, "head"sv))                     \
-    ((tail, "tail"sv))                     \
-    ((to_string, "to_string"sv))           \
-    ((to_integer, "to_integer"sv))         \
-    ((string_concat, "concat"sv))          \
-    ((is_const, "is_const"sv))             \
-    ((apply, "apply"sv))                   \
-    ((empty, "empty"sv))                   \
-    ((is_struct, "is_struct"sv))           \
-    ((tuple_of, "tuple_of"sv))             \
-    ((numeric, "numeric"sv))
-
-//((enum_, "enum"sv))                  
-
-#define ANNIUM_PRINT_TYPE_ENUM(r, data, i, elem) BOOST_PP_TUPLE_ELEM(2, 0, elem),
-
-enum class builtin_id : size_t
-{
-    BOOST_PP_SEQ_FOR_EACH_I(ANNIUM_PRINT_TYPE_ENUM, _, ANNIUM_BUILTIN_ID_SEQ)
-    eof_builtin_id_value
-};
-
-enum class builtin_qnid : size_t
-{
-    BOOST_PP_SEQ_FOR_EACH_I(ANNIUM_PRINT_TYPE_ENUM, _, ANNIUM_BUILTIN_QNAMES_SEQ)
-    eof_builtin_qnids_value
-};
-
-#undef ANNIUM_PRINT_TYPE_ENUM
-
-// for these types we have builtin_eid == entity_identifier.value
-#define ANNIUM_BUILTIN_TYPES_SEQ \
-    (boolean)                  \
-    (integer)                  \
-    (decimal)                  \
-    (string)                   \
-    (any)                      \
-    (i8)                       \
-    (u8)                       \
-    (i16)                      \
-    (u16)                      \
-    (i32)                      \
-    (u32)                      \
-    (i64)                      \
-    (u64)                      \
-    (f16)                      \
-    (f32)                      \
-    (f64)                      
-
-#define ANNIUM_PRINT_BUILTINTYPE_ENUM(r, data, elem) elem,
-
 enum class builtin_eid : entity_identifier::value_type
 {
     typename_ = 1,
-    BOOST_PP_SEQ_FOR_EACH(ANNIUM_PRINT_BUILTINTYPE_ENUM, _, ANNIUM_BUILTIN_TYPES_SEQ)
+    // the types of builtin_types (annium_environment.cpp), in its order: for them builtin_eid == entity_identifier.value
+    boolean, integer, decimal, string, any,
+    i8, u8, i16, u16, i32, u32, i64, u64, f16, f32, f64,
     void_type, // empty tuple type: tuple()
     void_, // constexpr literal of empty tuple type
     object, callable,
@@ -238,8 +94,6 @@ enum class builtin_eid : entity_identifier::value_type
     ref_at, // builtin ::__ref_at(runtime ref(TupleType), runtime integer)-> ref(elementT) -- turns a whole-tuple reference (see ref_of) into a reference to one of its runtime fields, see tuple_get_pattern
     eof_builtin_eid_value
 };
-
-#undef ANNIUM_PRINT_BUILTINTYPE_ENUM
 
 class environment : public enable_shared_from_this<environment>
 {

@@ -8,11 +8,11 @@ target = "windows"
 build-on = ["windows/msvc"]
 recipe = "apotocki/boost"
 variant = "windows-msvc"
-version = "1.92.0"
+version = "1.93.0"
 revision = 3
-recipe-source = { git = "https://github.com/otok-dev/recipes.git", commit = "12a2a825458298bb82d389747fe69eb6f8c97a02", path = "recipes/boost/1.92/windows-msvc" }
-recipe-sha256 = "d7c7c8c5de6bc233fb8ea826222e4eced4f7225f508afdea60885f9fb73a9a63"
-source = { url = "https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.bz2", sha256 = "5c1d40cb8e19adbf740a4ec2da35b3e58f3f5804b1dce44deb53df72193cbc6c", mirrors = ["https://sourceforge.net/projects/boost/files/boost/1.92.0/boost_1_92_0.tar.bz2"] }
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "da3467d8f21c4499aa694c968e8172e1c1ac80ab", path = "recipes/boost/1.93/windows-msvc" }
+recipe-sha256 = "97a62adfa68cbfbf4b7c100007428969fc05f491ff2f42bdbfae2ec01f773c2b"
+source = { url = "https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2", sha256 = "f398a9271c363c7a6bb51f57734db9226dd8a89be2bad6792ba906c9e5b0febb", mirrors = ["https://sourceforge.net/projects/boost/files/boost/1.93.0/boost_1_93_0.tar.bz2"] }
 license = "BSL-1.0"
 
 [[package]]
@@ -21,11 +21,11 @@ target = "windows"
 build-on = ["windows/msvc"]
 recipe = "apotocki/dataforge"
 variant = "windows"
-version = "0.1.3"
+version = "0.1.11"
 revision = 1
-recipe-source = { git = "https://github.com/apotocki/dataforge", commit = "8b5c81ee9908919a1ed6d26c717d0e1acefe89b3", path = "recipe/windows" }
-recipe-sha256 = "59b35491f08e6aa9352c7abc17de615585784cc9f9c7cf0f55c0be02992fa255"
-source = { git = "https://github.com/apotocki/dataforge", commit = "442b6accd84e447b94b6ffa559d1ba4cfa52d9a3" }
+recipe-source = { git = "https://github.com/apotocki/dataforge", commit = "f5382807d0652d98189bfbee0e667ffecfd6218a", path = "recipe/windows" }
+recipe-sha256 = "6f13b5333ef56bcedb68e456381af4f7c46011dd713c7a45a8b690287b63c5d9"
+source = { git = "https://github.com/apotocki/dataforge", commit = "5b1337465baa4784ece25b673e44600f05585b0b" }
 license = "BSL-1.0"
 
 [[package]]
@@ -41,7 +41,7 @@ recipe-sha256 = "86403430e27cfcfb6d71f1fdcdf091d155016555bc41e1fd5b96b7b79693d82
 source = { url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz", sha256 = "06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99" }
 resources = [{ name = "data", url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-data-bin-l.zip", sha256 = "72489fb316a60ae1c1da205866edd01b17e8fbf8354ad0615e6cc60f74e08811" }, { name = "data_sources", url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-data.zip", sha256 = "b3a430009bb5fab77b1a4b98fab85cc8f887e26d4e4166121724298ae14d7224" }]
 license = "Unicode-3.0"
-tool-dependencies = ["make@4.4.1", "python@3.15.2"]
+tool-dependencies = ["make@4.4.1", "python@3.15.3"]
 
 [[package]]
 library = "lexertl"
@@ -103,19 +103,6 @@ library = "cmake"
 build-on = ["windows/msvc"]
 recipe = "apotocki/cmake"
 variant = "windows"
-version = "4.5.1"
-revision = 1
-recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "9fafc1a6e0d2ff055a94c92541264a185a3d064c", path = "recipes/cmake/4.5/windows" }
-recipe-sha256 = "118f67a86292bdcff2044f82d95bb8928821fed200e8dc0acde98856d94a7657"
-source = { url = "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1.tar.gz", sha256 = "a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e" }
-resources = [{ name = "windows_arm64", url = "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-arm64.zip", sha256 = "6782f11382941bb85c406eb3bd32a702222d8956535ae9cec5ee77395be2cc78" }, { name = "windows_x86_64", url = "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-x86_64.zip", sha256 = "bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c" }]
-license = "BSD-3-Clause"
-
-[[tool-package]]
-library = "cmake"
-build-on = ["windows/msvc"]
-recipe = "apotocki/cmake"
-variant = "windows"
 version = "4.5.2"
 revision = 1
 recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "0f6f3f6d7c60dc0217d38372ec3d898c2d3711c6", path = "recipes/cmake/4.5/windows" }
@@ -129,13 +116,26 @@ library = "flex"
 build-on = ["windows/msvc"]
 recipe = "apotocki/flex"
 variant = "windows"
-version = "2.7.14"
+version = "2.7.26"
 revision = 1
-recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "b04539f5868e899fbb36d8c0d7deef427b3af90a", path = "recipes/flex/2.7/windows" }
-recipe-sha256 = "ecb392d7ef38d205cffe9c315251a477df40ac0124b62552768a3c1a89ce45ff"
-source = { url = "https://github.com/westes/flex/releases/download/v2.7.14/flex-2.7.14.tar.gz", sha256 = "54dac3d7ae3852a0eb863e28beb14d7e9125b53c830dd4d60b1e5b42c62d9acc" }
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "e1b3d9174247e1c9726380644addfa241ebf8c19", path = "recipes/flex/2.7/windows" }
+recipe-sha256 = "25f9a461b01d7940c626bb39be1fe5c8cf87cffe05f8c44505551b8b4ecfd5d8"
+source = { url = "https://github.com/westes/flex/releases/download/v2.7.26/flex-2.7.26.tar.gz", sha256 = "418b74589bac73cfedf49730422a8ec6bc20f68ff564e9e65aa9a8873f18f0bc" }
 license = "BSD-3-Clause-flex AND GPL-3.0-or-later AND BSD-3-Clause WITH PCRE2-exception"
-tool-dependencies = ["m4@1.4.21", "make@4.4.1", "pcre2@10.49"]
+tool-dependencies = ["m4@1.4.21", "make@4.4.1", "pcre2@10.50"]
+
+[[tool-package]]
+library = "llvm"
+build-on = ["windows/msvc"]
+recipe = "apotocki/llvm"
+variant = "windows"
+version = "22.1.8"
+revision = 1
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "583f45255e43e39d7fce3a9978326aaf081f16a7", path = "recipes/llvm/22.1/windows" }
+recipe-sha256 = "42149114b3fe9eaccae8e2eb28afc9e8ca59e7f476711509b68abadc3d58bf96"
+source = { url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz", sha256 = "922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888" }
+resources = [{ name = "windows_arm64", url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/clang+llvm-22.1.8-aarch64-pc-windows-msvc.tar.xz", sha256 = "de718c58ebbc5f61d58c17b90457fcf42983bc2c4a4aba3e010d108713bfd7f1" }, { name = "windows_x86_64", url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc.tar.xz", sha256 = "d96c2cc1736f4eb7fa43cb9bbdf56d93551a9ae0a9aadb9c99c3c3b2b712a234" }]
+license = "Apache-2.0 WITH LLVM-exception"
 
 [[tool-package]]
 library = "m4"
@@ -169,35 +169,48 @@ build-on = ["windows/msvc"]
 recipe = "apotocki/ninja"
 variant = "windows"
 version = "1.13.2"
-revision = 3
-recipe-source = { git = "https://github.com/otok-dev/recipes.git", commit = "df3f6c49ed5b9892656e02ec512271d6906ebf3d", path = "recipes/ninja/1.13/windows" }
-recipe-sha256 = "2a64935dc96f507642878d79b7a74644b1fd3667fa3d072f566220244b0ebbb4"
+revision = 4
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "81f6bfc71df7ff88a6f8c1261e9441843c09551f", path = "recipes/ninja/1.13/windows" }
+recipe-sha256 = "b11ac1a83a34c6b821d542ee21d3af2bf960d4538e677ed4ee67ecf584d1df9b"
 source = { git = "https://github.com/ninja-build/ninja", commit = "3441b633c2fe2c494e958780ba0f4227b1327634", tag = "v1.13.2" }
 license = "Apache-2.0"
-tool-dependencies = ["python@3.15.2"]
+tool-dependencies = ["cmake@4.5.2"]
 
 [[tool-package]]
 library = "pcre2"
 build-on = ["windows/msvc"]
 recipe = "apotocki/pcre2"
 variant = "windows"
-version = "10.49"
-revision = 2
-recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "b563a1476899b64d1fba6444d18ff0c6575645ca", path = "recipes/pcre2/10/windows" }
-recipe-sha256 = "a329d8f12da88da75c0fef041065decddca86ec66767165fc4a951a19dcd3a91"
-source = { url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2", sha256 = "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384" }
+version = "10.50"
+revision = 1
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "7b46dda9b670e5a93f718e8a67c396e2efb4d0b1", path = "recipes/pcre2/10/windows" }
+recipe-sha256 = "5b57e7907f05bf474b143f02f8e92cd2aeb8a411c240675bc1f2c89f31d1e999"
+source = { url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2", sha256 = "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d" }
 license = "BSD-3-Clause WITH PCRE2-exception"
-tool-dependencies = ["cmake@4.5.1", "ninja@1.13.2"]
+tool-dependencies = ["cmake@4.5.2", "ninja@1.13.2"]
 
 [[tool-package]]
 library = "python"
 build-on = ["windows/msvc"]
 recipe = "apotocki/python"
 variant = "windows"
-version = "3.15.2"
+version = "3.15.3"
 revision = 1
-recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "376104f8244b5ddcfd098d9ab0082ce1f22d6d99", path = "recipes/python/3.15/windows" }
-recipe-sha256 = "1e60b1c9bee7aa70c0cddd03536a69212a7c76261149511ed000834598d651c3"
-source = { url = "https://www.python.org/ftp/python/3.15.2/Python-3.15.2.tar.xz", sha256 = "8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de" }
-resources = [{ name = "windows_arm64", url = "https://www.python.org/ftp/python/3.15.2/python-3.15.2-embed-arm64.zip", sha256 = "089eae5e8aba8284c2ce59df008c1dc915af46fd9e8b1227e3a7f315211567c9" }, { name = "windows_x86_64", url = "https://www.python.org/ftp/python/3.15.2/python-3.15.2-embed-amd64.zip", sha256 = "d012f3aa29cf07436dae8aea1fec0fd195c2612a0b059b1f915ae0afb9ad1f62" }]
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "a8b83232e925ae72cc655c6e90aae056c9550a18", path = "recipes/python/3.15/windows" }
+recipe-sha256 = "0de54fe13628f7f14416164702b9186d52c22ad7c5dcd3df56271672c68f6c2e"
+source = { url = "https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz", sha256 = "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8" }
+resources = [{ name = "windows_arm64", url = "https://www.python.org/ftp/python/3.15.3/python-3.15.3-embed-arm64.zip", sha256 = "6f31ac98574250e30522ca0e09fce5b1489ac89857b84091c0ec7955afee87d2" }, { name = "windows_x86_64", url = "https://www.python.org/ftp/python/3.15.3/python-3.15.3-embed-amd64.zip", sha256 = "7a81e95e5d28752c0a22b3eb6511738ce22749c78d58785bcd41678477b1be50" }]
 license = "PSF-2.0"
+
+[[tool-package]]
+library = "uv"
+build-on = ["windows/msvc"]
+recipe = "apotocki/uv"
+variant = "windows"
+version = "0.13.9"
+revision = 1
+recipe-source = { git = "https://github.com/otok-dev/recipes", commit = "d38dd9aaf0d5e53879fbba34c4b219ec2db01aab", path = "recipes/uv/0.13/windows" }
+recipe-sha256 = "b090549c1315d925e1340c1d93fa36315c5500e674c80e93e59dccc665469900"
+source = { url = "https://github.com/astral-sh/uv/releases/download/0.13.9/source.tar.gz", sha256 = "9ff3b8467058929c25c6be93805dd14f1ba7f35013edc8146643af0b015231c5" }
+resources = [{ name = "windows_arm64", url = "https://github.com/astral-sh/uv/releases/download/0.13.9/uv-aarch64-pc-windows-msvc.zip", sha256 = "72eed595983a4d7d22d79f21065b0f4479cc7e5c7a89104bb410c8f47559a878" }, { name = "windows_x86_64", url = "https://github.com/astral-sh/uv/releases/download/0.13.9/uv-x86_64-pc-windows-msvc.zip", sha256 = "edd61f7f5728a56cc62455386661860bdfc7bab65872f39b0c25bdcc1d8e1beb" }]
+license = "MIT OR Apache-2.0"

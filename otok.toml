@@ -76,3 +76,22 @@ deliver = true
 recipe = "apotocki/bison"
 version = "~> 3.8"
 deliver = true
+
+# python, uv and llvm (libclang) for sonia-pygen, which regenerates the committed *.gen.hpp of the annotated enums when
+# PythonGenPath is set (Directory.Build.local.props): annium.vcxproj runs `$(OtokTool_uv) run --python $(OtokTool_python)`
+# in sonia-pygen's project, whose pyproject.toml and uv.lock pin its packages, and passes the directory of
+# $(OtokTool_clang) as --libclang. No Python or LLVM of the system is used.
+[tool-deps.python]
+recipe = "apotocki/python"
+version = "~> 3.14"
+deliver = true
+
+[tool-deps.uv]
+recipe = "apotocki/uv"
+version = "~> 0.13"
+deliver = true
+
+[tool-deps.llvm]
+recipe = "apotocki/llvm"
+version = "~> 22.1"
+deliver = true
