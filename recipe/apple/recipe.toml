@@ -10,7 +10,7 @@
 api = 1
 library = "annium"
 name = "annium"
-version = "0.1.2"
+version = "0.1.3"
 revision = 1
 license = "MIT"
 license-files = ["LICENSE"]
@@ -26,7 +26,7 @@ cxx-standard = ">= 23"
 # version 0.0.0 stands for "never published": the first publication is VERSION.0.
 [source]
 git = "https://github.com/apotocki/annium-lang"
-commit = "315adb069e24c56e332fca5d828a3b49e3e38991"
+commit = "68fc54fa7864cb7e7255f3176779ecdc029bcc89"
 
 [platforms]
 supported = ["ios", "iossim", "macosx"]
