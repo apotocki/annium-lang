@@ -10,8 +10,8 @@
 api = 1
 library = "annium"
 name = "annium"
-version = "0.1.1"
-revision = 3
+version = "0.1.2"
+revision = 1
 license = "MIT"
 license-files = ["LICENSE"]
 homepage = "https://github.com/apotocki/annium-lang"
@@ -26,7 +26,7 @@ cxx-standard = ">= 23"
 # version 0.0.0 stands for "never published": the first publication is VERSION.0.
 [source]
 git = "https://github.com/apotocki/annium-lang"
-commit = "52613c88ed162d7d70d7cb70f1a4efbb00962a71"
+commit = "315adb069e24c56e332fca5d828a3b49e3e38991"
 
 [platforms]
 supported = ["ios", "iossim", "macosx"]
@@ -39,7 +39,7 @@ programs = ["anniumc"]
 # the headers include sonia-prime's, numetron's, dataforge's and lexertl's (sonia-prime's JSON lexer); anniumc
 # links the core of sonia-prime and Boost's libraries
 [deps.sonia-prime]
-version = "~> 0.1"
+version = "~> 0.1.4"
 default-recipe = "apotocki/sonia-prime"
 
 [deps.boost]
@@ -48,7 +48,7 @@ default-recipe = "apotocki/boost"
 requires-options = { libraries = ["context", "log", "program_options", "serialization", "thread"] }
 
 [deps.numetron]
-version = "~> 0.1.2"
+version = "~> 0.1.5"
 default-recipe = "apotocki/numetron"
 
 [deps.dataforge]
