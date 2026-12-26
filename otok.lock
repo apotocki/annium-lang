@@ -62,13 +62,13 @@ target = "windows"
 build-on = ["windows/msvc"]
 recipe = "apotocki/numetron"
 variant = "windows"
-version = "0.1.2"
+version = "0.1.5"
 revision = 1
-recipe-source = { git = "https://github.com/apotocki/numetron", commit = "f53aeaa00d3d61e5b86812871f10c0f884e0edb4", path = "recipe/windows" }
-recipe-sha256 = "c7ee77eed566a597c67969039d8e85c19153d000b1058c262323e953043f2fb9"
-source = { git = "https://github.com/apotocki/numetron", commit = "af2fb88c08fce1d78641ac4752a9008b838de6ed" }
+recipe-source = { git = "https://github.com/apotocki/numetron", commit = "17387cf1937bbd93d565b32fea17b7dc74ed2bc0", path = "recipe/windows" }
+recipe-sha256 = "7d49e05b58f112d41a686b6f8d6a381e8ff824bb455fdea7e9eeeb5a8605707c"
+source = { git = "https://github.com/apotocki/numetron", commit = "01494ad2b5492640bb99b5d370d5ea885bbf13d0" }
 license = "MIT AND BSL-1.0"
-tool-dependencies = ["cmake@4.5.1", "ninja@1.13.2"]
+tool-dependencies = ["cmake@4.5.2", "ninja@1.13.2"]
 
 [[package]]
 library = "sonia-prime"
@@ -76,11 +76,11 @@ target = "windows"
 build-on = ["windows/msvc"]
 recipe = "apotocki/sonia-prime"
 variant = "windows"
-version = "0.1.3"
-revision = 2
-recipe-source = { git = "https://github.com/apotocki/sonia-prime", commit = "09effc22d8c00e2c57c545d576553bce3cb9240c", path = "recipe/windows" }
-recipe-sha256 = "d51f6e49c9d97fbb2a5c92b4df5bfb329fc3c6202651123db7af6f36638b0d23"
-source = { git = "https://github.com/apotocki/sonia-prime", commit = "73f686e8bd0142a1d7c91116cf366b1de6f9cd1b" }
+version = "0.1.4"
+revision = 1
+recipe-source = { git = "https://github.com/apotocki/sonia-prime", commit = "d282b316b60bc58e180ebe779e6124c365622ab1", path = "recipe/windows" }
+recipe-sha256 = "8b8c83845f8ce7bf0e021e5076facdc77399a20d0daeb9255387105e7aacd9a9"
+source = { git = "https://github.com/apotocki/sonia-prime", commit = "1cbf3a6eb6b0cbead8c3b31ecf463fab74d3768d" }
 license = "GPL-3.0-only"
 dependencies = ["boost", "dataforge", "lexertl", "numetron"]
 tool-dependencies = ["cmake@4.5.2", "ninja@1.13.2"]

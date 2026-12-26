@@ -41,7 +41,7 @@ build-on = ["*/ndk"]
 # the headers include sonia-prime's, numetron's, dataforge's and lexertl's (sonia-prime's JSON lexer); anniumc
 # links the core of sonia-prime and Boost's libraries
 [deps.sonia-prime]
-version = "~> 0.1"
+version = "~> 0.1.4"
 default-recipe = "apotocki/sonia-prime"
 
 [deps.boost]
@@ -50,7 +50,7 @@ default-recipe = "apotocki/boost"
 requires-options = { libraries = ["context", "log", "program_options", "serialization", "thread"] }
 
 [deps.numetron]
-version = "~> 0.1.2"
+version = "~> 0.1.5"
 default-recipe = "apotocki/numetron"
 
 [deps.dataforge]

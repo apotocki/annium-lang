@@ -33,7 +33,7 @@ cxxflags = ["-DBOOST_SPIRIT_THREADSAFE", "-DBOOST_USE_WINAPI_VERSION=0x0602"]
 # linkage, as PotoHEX takes it), which the target's linkage would choose
 [deps.sonia-prime]
 recipe = "apotocki/sonia-prime"
-version = "~> 0.1.1"
+version = "~> 0.1.4"
 linkage = "static"
 
 # numetron and dataforge, which annium and sonia-prime include (the product Numetron, with NUMETRON_COMPILED and
@@ -43,7 +43,7 @@ linkage = "static"
 #   source = "../numetron"
 [deps.numetron]
 recipe = "apotocki/numetron"
-version = "~> 0.1.2"
+version = "~> 0.1.5"
 linkage = "static"
 
 [deps.dataforge]
