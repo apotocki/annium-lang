@@ -847,3 +847,26 @@ code begins with a loop was affected. An image built before the fix has to be bu
 returned. (With the bug above, the function would have returned as well.)
 
 **Fix:** a loop that takes a next turn makes the function not empty. Test: `annium_load_limits_test`.
+
+## A decimal literal as a floating type was wrong or didn't compile
+
+**Files:** numetron's `limbs_from_decimal_string.hpp`, `basic_decimal.hpp`, `decimal_view.hpp`;
+`src/annium/entities/literals/numeric_literal_implicit_cast_pattern.cpp`, `numeric_literal_div_pattern.cpp`,
+`numeric_literal_mod_pattern.cpp`, `numeric_promotion.hpp`/`.cpp`
+
+`let r: f64 = 100.0;` gave 1, `let r: f64 = 0.0001;` didn't compile, and `x / 100.0` was the internal error
+"unsupported literal type". Several causes:
+
+- The parser of decimals lost the zeros between the last significant digit and the point: `100.0` was 1, `250.0` was 25.
+  Every `decimal` was affected, not only those cast to `f64`.
+- A decimal whose exponent isn't stored inplace (beyond +-127: `1e300`) lost its significand when it was parsed (`1e300`
+  was 0) and got the control bits of the inplace form into it by arithmetic (`1e300 * 1.0`).
+- The conversion of a decimal to `double` lost bits below about 1e-292 (to `float`, below about 1e-31): the exponent of
+  the mantissa's lowest bit was limited by that of the smallest normal value, not of the smallest subnormal one.
+- The implicit cast of a constant to a floating type required an exact value, which 0.0001 doesn't have.
+- `/` and `%` of a run-time value and a literal had no case for a `decimal` literal.
+- The check of a decimal constant against an integer type looked at the significand alone, so 1000.0 (`1e3`) passed as `u8`.
+
+**Fix:** the first three in numetron; the cast rounds to the nearest value and rejects only what is out of range; `/` and
+`%` take decimal literals; the integer check takes the whole value. Tests: `decimal_literals.ann`, `annium_error_test`,
+numetron's `basic_decimal_parse_test`.

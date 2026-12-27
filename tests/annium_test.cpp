@@ -324,6 +324,18 @@ void annium_error_test()
         // a hexadecimal literal needs a digit after 0x, and what follows its digits is a token of its own
         { "let r = 0x;"sv, "syntax error"sv },
         { "let r = 0xFG;"sv, "syntax error"sv },
+        // a decimal literal as another type: out of its range; an integer type also doesn't round
+        { "let r: f64 = 1e400;"sv, "without loss of precision"sv },
+        { "let r: f64 = 1e999999999;"sv, "without loss of precision"sv },
+        { "let r: f32 = 1e39;"sv, "without loss of precision"sv },
+        { "let r: u8 = 1000.0;"sv, "without loss of precision"sv },
+        { "let r: u64 = 1e999999999;"sv, "without loss of precision"sv },
+        { "let r: i32 = 1.5;"sv, "without loss of precision"sv },
+        // the divisions of decimals that have no result
+        { "let r = 1.0 / 3.0;"sv, "no exact, finite result"sv },
+        { "let r = 1.5 % 1.0;"sv, "modulo is not defined for decimal"sv },
+        { "let a: i32 = runtime_cast(1); let r = a / 0.1;"sv, "runtime division is not defined for decimal"sv },
+        { "let a: i32 = runtime_cast(1); let r = a % 0.1;"sv, "modulo is not defined for decimal"sv },
     };
     for (auto const& [code, message] : cases) {
         auto ml = std::make_shared<final_view_model<annium_test_model>>();

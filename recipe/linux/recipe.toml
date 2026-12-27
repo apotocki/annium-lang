@@ -48,7 +48,7 @@ default-recipe = "apotocki/boost"
 requires-options = { libraries = ["context", "log", "program_options", "serialization", "thread"] }
 
 [deps.numetron]
-version = "~> 0.1.5"
+version = "~> 0.1.6"
 default-recipe = "apotocki/numetron"
 
 [deps.dataforge]

@@ -111,6 +111,10 @@
     "output": ""
   },
   {
+    "src": "decimal_literals.ann",
+    "output": ""
+  },
+  {
     "src": "bitwise.ann",
     "output": ""
   },

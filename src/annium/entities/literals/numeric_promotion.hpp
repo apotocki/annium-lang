@@ -229,29 +229,19 @@ bool can_convert_constexpr_value_safely(SourceValue const& source_val, builtin_e
         // Check if decimal value can be converted
         switch (target_type) {
             case builtin_eid::i8:
-                if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<int8_t>();
             case builtin_eid::u8:
-                if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<uint8_t>() && !source_val.is_negative();
             case builtin_eid::i16:
-                if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<int16_t>();
             case builtin_eid::u16:
-                if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<uint16_t>() && !source_val.is_negative();
             case builtin_eid::i32:
-                if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<int32_t>();
             case builtin_eid::u32:
-                if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<uint32_t>() && !source_val.is_negative();
             case builtin_eid::i64:
+            case builtin_eid::u64: {
+                if (!source_val.significand()) return true;
                 if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<int64_t>();
-            case builtin_eid::u64:
-                if (source_val.exponent().sgn() < 0) return false; // has fractional part
-                return source_val.significand().template is_fit<uint64_t>() && !source_val.is_negative();
+                if (source_val.exponent() > 19) return false; // above 2^64; the value itself can be huge
+                numetron::integer ival = static_cast<numetron::integer>(source_val); // the significand alone isn't the value: 1000.0 is 1e3
+                return can_convert_constexpr_value_safely(static_cast<numetron::integer_view>(ival), builtin_eid::integer, target_type);
+            }
             case builtin_eid::integer:
                 if (source_val.exponent().sgn() < 0) return false; // has fractional part
                 return true; // arbitrary precision: any integral decimal value fits
@@ -312,6 +302,15 @@ builtin_eid widen_for_literal_fit(builtin_eid runtime_type, LiteralValue const& 
 
     THROW_INTERNAL_ERROR("widen_for_literal_fit: no common safe numeric type"sv);
 }
+
+// Can a decimal constant initialize a value of `target_type` (f16, f32, f64)? It is rounded to the nearest value of the type,
+// as a floating literal of other languages is, so only a value beyond the type's range can't.
+bool is_in_floating_range(numetron::decimal_view value, builtin_eid target_type);
+
+// The type of a division or a remainder of a runtime `runtime_type` and a decimal constant. The other operators take
+// `decimal` when no floating type holds the constant exactly (0.1); these two have no runtime form for `decimal`, so the
+// constant is rounded to a floating type of the runtime operand instead. `decimal`, if the runtime operand isn't floating.
+builtin_eid widen_for_decimal_operand_of_division(builtin_eid runtime_type, numetron::decimal_view literal_value);
 
 smart_blob integer_view_to_numeric(numetron::integer_view source_val, builtin_eid target_type);
 

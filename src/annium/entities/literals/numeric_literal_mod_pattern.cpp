@@ -51,6 +51,8 @@ builtin_eid widen_literal_for_runtime_peer(generic_literal_entity const& lit, bu
         numetron::integer_view v = lit.value().as<numetron::integer_view>();
         return widen_for_literal_fit(runtime_type, v, lit_type);
     }
+    case builtin_eid::decimal:
+        return widen_for_decimal_operand_of_division(runtime_type, lit.value().as<numetron::decimal_view>());
     case builtin_eid::f16: {
         numetron::float16 v = lit.value().as<numetron::float16>();
         return widen_for_literal_fit(runtime_type, v, lit_type);
@@ -84,6 +86,10 @@ smart_blob materialize_literal_as(generic_literal_entity const& lit, builtin_eid
     case builtin_eid::u64: {
         numetron::integer_view v = lit.value().as<numetron::integer_view>();
         return integer_view_to_numeric(v, target_type);
+    }
+    case builtin_eid::decimal: {
+        numetron::decimal_view v = lit.value().as<numetron::decimal_view>();
+        return floating_point_to_numeric(v, target_type);
     }
     case builtin_eid::f16: {
         numetron::float16 v = lit.value().as<numetron::float16>();

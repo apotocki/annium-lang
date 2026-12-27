@@ -1,0 +1,69 @@
+// the zeros of the integer part belong to the value, whatever follows the point
+assert_equal(100.0, 100);
+assert_equal(250.00, 250);
+assert_equal(24000., 24000);
+assert_equal(-100.0, -100);
+assert_equal(100.0e1, 1000);
+assert_equal(to_string(1200.0), "1200");
+assert_equal(100.50, 201 / 2.0);
+let d: decimal = 300.0;
+assert_equal(d, 300);
+
+// a decimal literal as a floating type is the nearest value of the type: a variable
+let f1: f64 = 100.0; assert_equal(to_string(f1), "100.0"); assert_equal(f1, 100);
+let f2: f64 = 0.0001; assert_equal(to_string(f2), "0.0001");
+let f3: f64 = 24000.; assert_equal(f3, 24000);
+let f4: f64 = 1e300; assert_equal(f4 / 1e299, 10);
+let f5: f64 = 1e-300; assert_equal(f5 * f4, 1);
+let f6: f64 = -0.5; assert_equal(to_string(f6), "-0.5");
+let f7: f64 = 0.1; assert_equal(to_string(f7), "0.1"); assert_equal(f7, 0.1);
+let f8: f64 = 1e-400; assert_equal(f8, 0);
+let s1: f32 = 100.0; assert_equal(s1, 100);
+let s2: f32 = 0.0001; assert_equal(to_string(s2), "0.0001");
+let s3: f32 = -0.5; assert_equal(s3, f6);
+let s4: f32 = 0.1; assert_equal(to_string(s4), "0.1");
+let h1: f16 = 100.0; assert_equal(h1, 100);
+
+// a runtime value
+let r1: f64 = runtime_cast(100.0); assert_equal(to_string(r1), "100.0");
+let r2: f64 = runtime_cast(0.0001); assert_equal(r2, f2);
+
+// an argument
+fn show($x: f64) -> string => to_string($x);
+assert_equal(show(100.0), "100.0");
+assert_equal(show(0.0001), "0.0001");
+assert_equal(show(24000.), "24000.0");
+assert_equal(show(-0.5), "-0.5");
+assert_equal(show(1e300 * 1.0), show(f4));
+assert_equal(show(1e-300), show(f5));
+fn single($x: f32) -> string => to_string($x);
+assert_equal(single(100.0), "100.0");
+assert_equal(single(0.0001), "0.0001");
+
+// a constant and a default
+fn scaled(factor: f64 = 0.1) -> f64 => factor;
+assert_equal(scaled(), f7);
+assert_equal(scaled(factor: 250.0), 250);
+let k = consteval show(0.0001);
+assert_equal(k, "0.0001");
+
+// an integer type takes the whole value, not its digits without the zeros
+let i1: u8 = 200.0; assert_equal(i1, 200);
+let i2: i16 = 1000.0; assert_equal(i2, 1000);
+let i3: integer = 1000.0; assert_equal(i3, 1000);
+let rb: u8 = runtime_cast(1);
+assert_equal(rb + 1000.0, 1001);
+
+// a division and a remainder with a decimal literal
+let two: f64 = runtime_cast(2);
+assert_equal(two / 100.0, f2 * 200);
+assert_equal(two / 0.1, 20);
+assert_equal(100.0 / two, 50);
+assert_equal(0.1 / two * 20, 1);
+assert_equal(two % 1.5, 0.5);
+let single_two: f32 = runtime_cast(2);
+let quotient: f32 = single_two / 0.1;
+assert_equal(quotient, 20);
+let whole: i32 = runtime_cast(3);
+assert_equal(whole / 0.5, 6);
+assert_equal(100.0 / 250.0, 0.4);

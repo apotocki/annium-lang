@@ -120,7 +120,9 @@ numeric_literal_implicit_cast_pattern::try_match(fn_compiler_context& ctx, prepa
                 }
                 case builtin_eid::decimal: {
                     numetron::decimal_view source_val = src_arg_literal.value().as<numetron::decimal_view>();
-                    can_convert = can_convert_constexpr_value_safely(source_val, source_type, target_type);
+                    // to a floating type: the nearest value (0.1); to any other: only without loss
+                    can_convert = is_in_floating_range(source_val, target_type) ||
+                        can_convert_constexpr_value_safely(source_val, source_type, target_type);
                     break;
                 }
                 case builtin_eid::f16: {

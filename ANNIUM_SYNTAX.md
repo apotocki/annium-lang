@@ -24,6 +24,17 @@ From `builtin_qnid` (`src/annium/builtin_ids.hpp`) and `builtin_types` (`src/ann
 
 Decimal (`255`) or hexadecimal: `0x` or `0X` and at least one hex digit of either case (`0xFF`, `0Xff`). Both are the same `integer` constant of any size, so a hexadecimal literal fits wherever a decimal one does. The sign is the unary minus (`-0x80`). `e` is a digit there, not an exponent: `0x1e+5` is `0x1e + 5`. A hexadecimal literal has no fraction. Tests: `tests/test-suite/hex_literals.ann`.
 
+## Decimal literals
+
+A literal with a point or an exponent (`100.0`, `24000.`, `1e-300`) is a `decimal` constant, exact whatever its digits and exponent.
+
+- As an `f16`, `f32` or `f64` (a variable, an argument, a default) it is the nearest value of that type: `let r: f64 = 0.1;`. A value beyond the type's range (`1e400` as `f64`) is a compile error; one too small for it (`1e-400`) is 0.
+- As an integer type it has to be that integer: `let n: i32 = 1000.0;` compiles; `1.5` and, for `u8`, `1000.0` are errors.
+- `/` of two literals is exact or a compile error (`100.0 / 250.0` is `0.4`, `1.0 / 3.0` doesn't compile). `/` and `%` of a run-time floating value and a decimal literal take the literal as the nearest value of the floating type. With a run-time integer the literal has to be exact in a floating type (`n / 0.5`, not `n / 0.1`).
+- `+`, `-` and `*` of a run-time floating value and a literal that no floating type holds exactly (`x * 0.1`) give a `decimal`, not a floating value.
+
+Tests: `tests/test-suite/decimal_literals.ann`.
+
 ## String literals
 
 `"..."` or `'...'`. A `string` holds UTF-8 bytes; the source text between the quotes is taken as is (UTF-8), except for the escape sequences `\"`, `\'`, `\\`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t` and `\uXXXX` — a UTF-16 code unit in four hex digits, written as a surrogate pair (`"😀"`) for a code point above U+FFFF, stored as its UTF-8 bytes. Any other `\` sequence is a lexical error (`annium.l`, `<STR>`/`<STR2>`; the value is built by `normilize_json_string`, sonia-prime's `parsers/utility.hpp`). Tests: `tests/test-suite/string_literals.ann`.

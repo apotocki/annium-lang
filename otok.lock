@@ -62,11 +62,11 @@ target = "windows"
 build-on = ["windows/msvc"]
 recipe = "apotocki/numetron"
 variant = "windows"
-version = "0.1.5"
+version = "0.1.6"
 revision = 1
-recipe-source = { git = "https://github.com/apotocki/numetron", commit = "17387cf1937bbd93d565b32fea17b7dc74ed2bc0", path = "recipe/windows" }
-recipe-sha256 = "7d49e05b58f112d41a686b6f8d6a381e8ff824bb455fdea7e9eeeb5a8605707c"
-source = { git = "https://github.com/apotocki/numetron", commit = "01494ad2b5492640bb99b5d370d5ea885bbf13d0" }
+recipe-source = { git = "https://github.com/apotocki/numetron", commit = "47963492d6b14b0dd53878b677b88a210bf7e95e", path = "recipe/windows" }
+recipe-sha256 = "1dad938b16200c065d44e41bbb137decaa2b43084f0caec371f77bf2bf8627de"
+source = { git = "https://github.com/apotocki/numetron", commit = "f3a35dcfc2db141931a4d8494c793df8b04a4f6a" }
 license = "MIT AND BSL-1.0"
 tool-dependencies = ["cmake@4.5.2", "ninja@1.13.2"]
 

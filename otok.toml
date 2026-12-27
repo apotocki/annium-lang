@@ -43,7 +43,7 @@ linkage = "static"
 #   source = "../numetron"
 [deps.numetron]
 recipe = "apotocki/numetron"
-version = "~> 0.1.5"
+version = "~> 0.1.6"
 linkage = "static"
 
 [deps.dataforge]

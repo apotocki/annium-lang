@@ -93,6 +93,48 @@ bool is_always_safe_runtime_conversion(builtin_eid source_type, builtin_eid targ
     }
 }
 
+bool is_in_floating_range(numetron::decimal_view value, builtin_eid target_type)
+{
+    switch (target_type) {
+    case builtin_eid::f16:
+        return numetron::float16_cast(value).is_finit();
+    case builtin_eid::f32:
+        return std::isfinite(static_cast<float>(value));
+    case builtin_eid::f64:
+        return std::isfinite(static_cast<double_t>(value));
+    default:
+        return false;
+    }
+}
+
+builtin_eid widen_for_decimal_operand_of_division(builtin_eid runtime_type, numetron::decimal_view literal_value)
+{
+    builtin_eid exact = widen_for_literal_fit(runtime_type, literal_value, builtin_eid::decimal);
+    if (exact != builtin_eid::decimal) return exact;
+
+    // the constant must stay finite and, unless it is 0, not become 0: a divisor
+    switch (runtime_type) {
+    case builtin_eid::f16: {
+        numetron::float16 v = numetron::float16_cast(literal_value);
+        if (v.is_finit() && static_cast<float>(v) != 0) return builtin_eid::f16;
+        [[fallthrough]];
+    }
+    case builtin_eid::f32: {
+        float v = static_cast<float>(literal_value);
+        if (std::isfinite(v) && v != 0) return builtin_eid::f32;
+        [[fallthrough]];
+    }
+    case builtin_eid::f64: {
+        double_t v = static_cast<double_t>(literal_value);
+        if (std::isfinite(v) && v != 0) return builtin_eid::f64;
+        break;
+    }
+    default:
+        break;
+    }
+    return builtin_eid::decimal;
+}
+
 smart_blob integer_view_to_numeric(numetron::integer_view source_val, builtin_eid target_type)
 {
     switch (target_type) {
