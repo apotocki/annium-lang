@@ -10,7 +10,7 @@
 api = 1
 library = "annium"
 name = "annium"
-version = "0.1.3"
+version = "0.1.4"
 revision = 1
 license = "MIT"
 license-files = ["LICENSE"]
@@ -26,7 +26,7 @@ cxx-standard = ">= 23"
 # version 0.0.0 stands for "never published": the first publication is VERSION.0.
 [source]
 git = "https://github.com/apotocki/annium-lang"
-commit = "68fc54fa7864cb7e7255f3176779ecdc029bcc89"
+commit = "a2e8a2504efe6080f39d908fd4c976435bcb198b"
 
 [platforms]
 supported = ["windows"]
@@ -49,7 +49,7 @@ default-recipe = "apotocki/boost"
 requires-options = { libraries = ["context", "log", "program_options", "serialization", "thread"] }
 
 [deps.numetron]
-version = "~> 0.1.5"
+version = "~> 0.1.6"
 default-recipe = "apotocki/numetron"
 
 [deps.dataforge]
