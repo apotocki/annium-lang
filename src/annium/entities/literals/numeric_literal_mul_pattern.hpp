@@ -16,7 +16,8 @@ namespace annium {
 // For constexpr values: computed entirely at compile time.
 // For runtime values: delegates to the generic __mul_numeric extern (annium_operator_mul_numeric),
 // which repeats the same strongest_numeric_type() join against the operands' actual runtime types.
-// A literal operand paired with a runtime operand adapts to -- at most -- a minimal widening of
+// A decimal or floating constant keeps its type, whatever its value: `x + 0.5` is a decimal for an f64 x.
+// An integer constant paired with a runtime operand adapts to -- at most -- a minimal widening of
 // the runtime operand's own type (see widen_for_literal_fit in numeric_promotion.hpp), rather than
 // forcing promotion to the literal's own default type (bare integer literals default to `integer`).
 class numeric_literal_mul_pattern : public functional::pattern

@@ -65,5 +65,5 @@ let single_two: f32 = runtime_cast(2);
 let quotient: f32 = single_two / 0.1;
 assert_equal(quotient, 20);
 let whole: i32 = runtime_cast(3);
-assert_equal(whole / 0.5, 6);
+assert_equal(whole / 0.5 as f64, 6);
 assert_equal(100.0 / 250.0, 0.4);

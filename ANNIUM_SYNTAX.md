@@ -30,10 +30,10 @@ A literal with a point or an exponent (`100.0`, `24000.`, `1e-300`) is a `decima
 
 - As an `f16`, `f32` or `f64` (a variable, an argument, a default) it is the nearest value of that type: `let r: f64 = 0.1;`. A value beyond the type's range (`1e400` as `f64`) is a compile error; one too small for it (`1e-400`) is 0.
 - As an integer type it has to be that integer: `let n: i32 = 1000.0;` compiles; `1.5` and, for `u8`, `1000.0` are errors.
-- `/` of two literals is exact or a compile error (`100.0 / 250.0` is `0.4`, `1.0 / 3.0` doesn't compile). `/` and `%` of a run-time floating value and a decimal literal take the literal as the nearest value of the floating type. With a run-time integer the literal has to be exact in a floating type (`n / 0.5`, not `n / 0.1`).
-- `+`, `-` and `*` of a run-time floating value and a literal that no floating type holds exactly (`x * 0.1`) give a `decimal`, not a floating value.
+- Beside a run-time value it is a `decimal`, whatever its value: for `x: f64` both `x + 0.5` and `x + 0.05` are `decimal`, and so is `x + d` with `let d = 0.05`. A `decimal` isn't cast to a floating type implicitly. For floating arithmetic give the literal its type: `x + 0.05 as f64`, or `let d = 0.05 as f64`.
+- `/` of two literals is exact or a compile error (`100.0 / 250.0` is `0.4`, `1.0 / 3.0` doesn't compile). `/` and `%` have no run-time form for `decimal`, so there a literal beside a floating value takes the type of the value (`x / 0.1` is an `f64`); beside an integer it is a compile error (`n / 0.5`; write `n / 0.5 as f64`).
 
-Tests: `tests/test-suite/decimal_literals.ann`.
+Tests: `tests/test-suite/decimal_literals.ann`, `numeric_types.ann`.
 
 ## String literals
 
@@ -143,7 +143,9 @@ A parameter can require its argument to itself be a type (a `typename`-typed val
 
 ## Casts
 
-`value as Type` — binary expression, `binary_operator_type::CAST` (`annium.y:1141-1142`). Example (`tests/test-suite/casts.ann`): `v0 as i32`, chainable: `v0 as i32 as i64`.
+`value as Type` — an implicit cast to a written type (`binary_operator_type::CAST`). Example (`tests/test-suite/casts.ann`): `v0 as i32`, chainable: `v0 as i32 as i64`. It takes the nearest operand: `x + 0.05 as f64` is `x + (0.05 as f64)`, `a == b as i64` is `a == (b as i64)`; only unary operators bind tighter (`-1 as i8` is `(-1) as i8`). A `|` or `->` after the type continues the type: `v as i32 | string`.
+
+An implicit cast (by `as`, or to the declared type of a variable, a parameter or a result) never loses precision at run time: `i32` to `i64`, `f64` or `decimal`, `f64` to `decimal`, but not back. A constant is checked by its value. `numeric_cast` is the explicit cast that can lose.
 
 ## Postfix `...` (ellipsis expansion)
 

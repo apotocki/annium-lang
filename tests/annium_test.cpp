@@ -333,6 +333,20 @@ void annium_error_test()
         { "let r: i32 = 1.5;"sv, "without loss of precision"sv },
         // the divisions of decimals that have no result
         { "let r = 1.0 / 3.0;"sv, "no exact, finite result"sv },
+        { "let a: i32 = runtime_cast(1); let r = a / 2.0;"sv, "runtime division is not defined for decimal"sv },
+        { "let a: f32 = runtime_cast(1); let r = a / 1e300;"sv, "runtime division is not defined for decimal"sv },
+        { "let a: f64 = runtime_cast(1); let r = a / 1e-400;"sv, "runtime division is not defined for decimal"sv },
+        // a constant of a floating type is cast by its value
+        { "let a: f64 = 0.1; let r: f32 = a;"sv, "without loss of precision"sv },
+        { "let a: f64 = 1.5; let r: i32 = a;"sv, "without loss of precision"sv },
+        { "let a: f64 = 300.0; let r: u8 = a;"sv, "without loss of precision"sv },
+        { "let r: integer = f64.nan;"sv, "without loss of precision"sv },
+        // a decimal isn't cast to a floating type implicitly
+        { "let a: f64 = runtime_cast(1); let r: f64 = a + 0.5;"sv, "Use `numeric_cast`"sv },
+        { "let a: f64 = runtime_cast(1); let r = (a + 0.5) as f64;"sv, "Use `numeric_cast`"sv },
+        { "fn f($x: runtime f64) -> f64 { return $x + 0.05; } let r = f(runtime_cast(1));"sv, "Use `numeric_cast`"sv },
+        { "fn f($x: runtime f64) => $x; let a: decimal = runtime_cast(1); let r = f(a);"sv, "Use `numeric_cast`"sv },
+        { "let a: i64 = runtime_cast(1); let r: i32 = a;"sv, "Use `numeric_cast`"sv },
         { "let r = 1.5 % 1.0;"sv, "modulo is not defined for decimal"sv },
         { "let a: i32 = runtime_cast(1); let r = a / 0.1;"sv, "runtime division is not defined for decimal"sv },
         { "let a: i32 = runtime_cast(1); let r = a % 0.1;"sv, "modulo is not defined for decimal"sv },

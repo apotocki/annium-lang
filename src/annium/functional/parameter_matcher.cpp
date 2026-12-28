@@ -45,6 +45,7 @@ struct constraint_matcher
     prepared_call::argument_descriptor_t arg_descr;
     entity_identifier pconstraint_value_eid; // empty means no constraint value (any value is allowed)
     bool has_cast; // = res->second;
+    bool is_default = false; // the value is the default one: arg_descr isn't of an argument of the call
 
     constraint_matcher(parameter_matcher& pmatcher_val, fn_compiler_context& callee_ctx_val, basic_fn_pattern::parameter_descriptor const& pd_val)
         : pmatcher{ pmatcher_val }
@@ -85,7 +86,11 @@ struct constraint_matcher
                 //);
             }
         } // else it's just a type constraint that has met by successful call_session.use_*** call
-        return match_penalty{ .casts = has_cast, .cast_capable_matches = 1 };
+        return match_penalty{
+            .casts = has_cast,
+            .cast_capable_matches = 1,
+            .numeric_conversions = has_cast && !is_default && pmatcher.call_session.is_numeric_conversion(arg_descr, argexp.type)
+        };
     }
 
     std::expected<match_penalty, error_storage> operator()(syntax_pattern const& constraint) const
@@ -269,6 +274,7 @@ error_storage parameter_matcher::match(fn_compiler_context& callee_ctx)
                     cmatcher.arg_descr.name = annotated_identifier{};
                     cmatcher.arg_er = std::move(res->first);
                     cmatcher.has_cast = res->second;
+                    cmatcher.is_default = true;
                     argindex = argindex_for_default--;
                 } else if (param_it->is_required_value()) {
                     // Deliberately no refloc pointing at a leftover unclaimed argument here (tried,

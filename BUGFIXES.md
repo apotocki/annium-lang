@@ -870,3 +870,42 @@ returned. (With the bug above, the function would have returned as well.)
 **Fix:** the first three in numetron; the cast rounds to the nearest value and rejects only what is out of range; `/` and
 `%` take decimal literals; the integer check takes the whole value. Tests: `decimal_literals.ann`, `annium_error_test`,
 numetron's `basic_decimal_parse_test`.
+
+## Safe implicit casts of run-time numbers were an internal error
+
+**Files:** `src/annium/entities/literals/numeric_literal_implicit_cast_pattern.cpp`, `numeric_promotion.hpp`/`.cpp`
+
+`let r: i64 = n;`, `let r: f64 = n;` (`n: i32`) or `let r: decimal = x;` (`x: f64`) matched the cast and then stopped with
+"runtime conversion is not implemented": only the casts to `integer`, and of integers to `decimal`, had code.
+
+**Fix:** `__convert_numeric` for the other pairs. Test: `numeric_types.ann`.
+
+## A constant of a floating type couldn't be cast to any other type
+
+**File:** `src/annium/entities/literals/numeric_promotion.hpp` (`can_convert_constexpr_value_safely`)
+
+`let a: f64 = 2.0; let b: decimal = a;` was "cannot be converted without loss of precision", and `n + a` with a run-time
+`n: i32` an internal error: the check had no case for a floating source.
+
+**Fix:** such a constant is cast to whatever a run-time value of its type is, and to a narrower type if that holds the
+value exactly. Since it now matches the overloads of several numeric types, `match_penalty::numeric_conversions` prefers
+the one of its own type; the same call with an `i32` constant and the overloads `i32` and `i64` was ambiguous. Test:
+`numeric_types.ann`.
+
+## A floating constant as a `decimal` kept only 6 digits
+
+**File:** `src/annium/entities/literals/numeric_promotion.hpp` (`floating_point_to_numeric`)
+
+0.1234567890123 would become 0.123457: the conversion went through a stream with its default precision. It was hidden by
+the previous one.
+
+**Fix:** the shortest decimal of the value, as at run time. Test: `numeric_types.ann`.
+
+## A division of a run-time integer by a decimal constant was an integer one
+
+**Files:** `src/annium/entities/literals/numeric_literal_div_pattern.cpp` and the other arithmetic patterns
+
+`n / 2.0` was 3 for `n = 7` (0.1.4): the constant took the type of `n`, since its value fits it.
+
+**Fix:** only an integer constant adapts to the other operand; a `decimal` one keeps its type, and the division is the
+compile error it is for `n / 0.1`. Tests: `annium_error_test`, `numeric_types.ann`.

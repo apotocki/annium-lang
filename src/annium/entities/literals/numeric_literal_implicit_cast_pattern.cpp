@@ -260,30 +260,15 @@ numeric_literal_implicit_cast_pattern::apply(fn_compiler_context& ctx, semantic:
         return std::move(src);
     }
     src.value_or_type = target_type_eid;
-    switch(target_type) {
-    case builtin_eid::integer:
+    bool is_integral_source = source_type == builtin_eid::boolean || is_integral_kind_eid(source_type);
+    if (is_integral_source && target_type == builtin_eid::integer) {
         env.push_back_expression(el, src.expressions, semantic::invoke_function(env.get(builtin_eid::to_integer)));
-        break;
-    case builtin_eid::decimal:
-        switch (source_type) {
-        case builtin_eid::boolean:
-        case builtin_eid::integer:
-        case builtin_eid::u8:
-        case builtin_eid::i8:
-        case builtin_eid::u16:
-        case builtin_eid::i16:
-        case builtin_eid::u32:
-        case builtin_eid::i32:
-        case builtin_eid::u64:
-        case builtin_eid::i64:
-            env.push_back_expression(el, src.expressions, semantic::invoke_function(env.get(builtin_eid::int2dec)));
-            break;
-        default:
-            THROW_NOT_IMPLEMENTED_ERROR("numeric_literal_implicit_cast_pattern: runtime conversion is not implemented"sv);
-        }
-        break;
-    default:
-        THROW_NOT_IMPLEMENTED_ERROR("numeric_literal_implicit_cast_pattern: runtime conversion is not implemented"sv);
+    } else if (is_integral_source && target_type == builtin_eid::decimal) {
+        env.push_back_expression(el, src.expressions, semantic::invoke_function(env.get(builtin_eid::int2dec)));
+    } else {
+        env.push_back_expression(el, src.expressions,
+            semantic::push_value{ smart_blob{ ui32_blob_result(static_cast<uint32_t>(target_type)) } });
+        env.push_back_expression(el, src.expressions, semantic::invoke_function(env.get(builtin_eid::convert_numeric)));
     }
     return std::move(src);
 }

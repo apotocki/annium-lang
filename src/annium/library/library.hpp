@@ -67,6 +67,7 @@ void annium_divide_decimal_rounded(vm::context&);
 void annium_to_integer(vm::context&);
 void annium_str2dec(vm::context&);
 void annium_int2dec(vm::context&);
+void annium_convert_numeric(vm::context&);
 void annium_int2flt(vm::context&);
 
 void annium_numeric_to_i8(vm::context&);

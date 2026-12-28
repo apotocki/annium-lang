@@ -21,6 +21,10 @@ public:
     // Lowest-priority tie-break: a candidate whose parameters were all matched via more specific means
     // (e.g. structural @concept/pattern constraints, which never set this) is preferred at equal `casts`.
     unsigned int cast_capable_matches{ 0 };
+    // Those of `casts` that change the type of a number. A constant passed as a runtime value is a cast even to its own type,
+    // so `casts` alone can't tell fn f(runtime f32) from fn f(runtime f64) for an f32 constant. Compared after all the others:
+    // it only settles what would be ambiguous.
+    unsigned int numeric_conversions{ 0 };
 
     friend bool operator==(match_penalty const& lhs, match_penalty const& rhs) noexcept;
     friend std::strong_ordering operator<=>(match_penalty const& lhs, match_penalty const& rhs) noexcept;

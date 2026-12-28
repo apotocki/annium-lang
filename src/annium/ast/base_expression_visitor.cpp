@@ -16,6 +16,7 @@
 
 #include "annium/entities/prepared_call.hpp"
 #include "annium/entities/literals/literal_entity.hpp"
+#include "annium/entities/literals/numeric_promotion.hpp"
 #include "annium/entities/functions/internal_function_entity.hpp"
 #include "annium/entities/struct/struct_entity.hpp"
 #include "annium/ast/arena.hpp"
@@ -61,6 +62,22 @@ environment& base_expression_visitor::env() const noexcept
     return ctx.env();
 }
 
+namespace {
+
+// The error of a failed implicit cast. Between two numeric types the reason is known; the candidates of implicit_cast, whose
+// last one is a cast to bool, would only hide it.
+error_storage make_cast_error(resource_location loc, entity_identifier src, entity_identifier dest, bool is_const, error_storage cause)
+{
+    if (src != dest && is_numeric_eid(static_cast<builtin_eid>(src.value)) && is_numeric_eid(static_cast<builtin_eid>(dest.value))) {
+        return make_error<cast_error>(std::move(loc), src, dest, is_const
+            ? "implicitly: the constexpr value cannot be converted without loss of precision"sv
+            : "implicitly: precision can be lost. Use `numeric_cast` for a value; the type of a literal is set by `as`: `0.5 as f64`"sv);
+    }
+    return append_cause(make_error<cast_error>(std::move(loc), src, dest), std::move(cause));
+}
+
+} // anonymous namespace
+
 inline base_expression_visitor::result_type base_expression_visitor::apply_cast(entity_identifier eid) const
 {
     return apply_cast(get_entity(env(), eid), syntax_expression_result{ .value_or_type = eid, .is_const_result = true });
@@ -102,10 +119,7 @@ base_expression_visitor::result_type base_expression_visitor::apply_cast(entity 
     if (!res) {
         // ignore casting error details
         //return std::unexpected(make_error<cast_error>(expected_result.location, expected_result.type, typeeid, e));
-        return std::unexpected(append_cause(
-            make_error<cast_error>(cast_call.location, ent.get_type(), expected_result.type), //, e),
-            std::move(res.error())
-        ));
+        return std::unexpected(make_cast_error(cast_call.location, ent.get_type(), expected_result.type, true, std::move(res.error())));
     }
 
     res->branches_expressions = expressions.concat(er.branches_expressions, res->branches_expressions);
@@ -141,6 +155,7 @@ base_expression_visitor::result_type base_expression_visitor::apply_cast(syntax_
     
     //GLOBAL_LOG_DEBUG() << ("expected type: %1%, actual type: %2%"_fmt % env().print(expected_result.value) % env().print(typeeid)).str();
 
+    entity_identifier src_type = er.type();
     call_builder cast_call{ expected_result.location };
     cast_call.emplace_back(make_indirect_value(env(), expressions, std::move(er), context_expression_.location));
 
@@ -148,10 +163,7 @@ base_expression_visitor::result_type base_expression_visitor::apply_cast(syntax_
     if (!res) {
         // ignore casting error details
         //return std::unexpected(make_error<cast_error>(expected_result.location, er.type(), expected_result.type)); // , e));
-        return std::unexpected(append_cause(
-            make_error<cast_error>(expected_result.location || context_expression_.location, er.type(), expected_result.type), // , e)),
-            std::move(res.error())
-        ));
+        return std::unexpected(make_cast_error(expected_result.location || context_expression_.location, src_type, expected_result.type, false, std::move(res.error())));
     }
 
     return std::pair{ std::move(*res), true };

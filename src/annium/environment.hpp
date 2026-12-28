@@ -70,6 +70,7 @@ enum class builtin_eid : entity_identifier::value_type
     to_string, // builtin ::to_string(value)-> string
     to_integer, // builtin ::to_integer(value)-> integer
     int2dec, // builtin ::int2dec(value: integer)-> decimal
+    convert_numeric, // builtin ::__convert_numeric(runtime value, runtime u32) -- the last one is the builtin_eid of the target type, see numeric_literal_implicit_cast_pattern
     logical_not, // builtin ::logical_not(value)-> valueT
     unary_minus, // builtin ::unary_minus(value) -> valueT
     concat, // builtin ::concat(string ...)-> string

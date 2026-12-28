@@ -51,22 +51,12 @@ builtin_eid widen_literal_for_runtime_peer(generic_literal_entity const& lit, bu
         numetron::integer_view v = lit.value().as<numetron::integer_view>();
         return widen_for_literal_fit(runtime_type, v, lit_type);
     }
-    case builtin_eid::decimal: {
-        numetron::decimal_view v = lit.value().as<numetron::decimal_view>();
-        return widen_for_literal_fit(runtime_type, v, lit_type);
-    }
-    case builtin_eid::f16: {
-        numetron::float16 v = lit.value().as<numetron::float16>();
-        return widen_for_literal_fit(runtime_type, v, lit_type);
-    }
-    case builtin_eid::f32: {
-        float v = lit.value().as<float>();
-        return widen_for_literal_fit(runtime_type, v, lit_type);
-    }
-    case builtin_eid::f64: {
-        double_t v = lit.value().as<double_t>();
-        return widen_for_literal_fit(runtime_type, v, lit_type);
-    }
+    case builtin_eid::decimal:
+    case builtin_eid::f16:
+    case builtin_eid::f32:
+    case builtin_eid::f64:
+        // not by the value: x + 0.5 and x + 0.05 have to be of one type
+        return strongest_numeric_type(runtime_type, lit_type);
     default:
         THROW_NOT_IMPLEMENTED_ERROR("numeric_literal_mul_pattern: unsupported literal type"sv);
     }

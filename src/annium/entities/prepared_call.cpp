@@ -4,6 +4,7 @@
 #include "sonia/config.hpp"
 
 #include "prepared_call.hpp"
+#include "annium/entities/literals/numeric_promotion.hpp"
 
 #include "sonia/sal.hpp"
 
@@ -295,6 +296,15 @@ void prepared_call::session::reuse_argument(size_t argindex)
         // if the argument is positioned, add it back to the positioned usage map
         positioned_usage_map_.set(argindex);
     }
+}
+
+bool prepared_call::session::is_numeric_conversion(argument_descriptor_t const& descr, entity_identifier target_type)
+{
+    if (!is_numeric_eid(static_cast<builtin_eid>(target_type.value))) return false;
+    auto own = do_resolve(get<2>(call.argument_caches_[descr.arg_index]), expected_result_t{});
+    if (!own) return false; // the argument has no type of its own
+    entity_identifier own_type = own->first.is_const_result ? get_entity(ctx.env(), own->first.value()).get_type() : own->first.type();
+    return own_type != target_type;
 }
 
 bool prepared_call::session::has_more_positioned_arguments() const noexcept

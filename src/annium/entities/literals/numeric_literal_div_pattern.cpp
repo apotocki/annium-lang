@@ -53,19 +53,12 @@ builtin_eid widen_literal_for_runtime_peer(generic_literal_entity const& lit, bu
         return widen_for_literal_fit(runtime_type, v, lit_type);
     }
     case builtin_eid::decimal:
-        return widen_for_decimal_operand_of_division(runtime_type, lit.value().as<numetron::decimal_view>());
-    case builtin_eid::f16: {
-        numetron::float16 v = lit.value().as<numetron::float16>();
-        return widen_for_literal_fit(runtime_type, v, lit_type);
-    }
-    case builtin_eid::f32: {
-        float v = lit.value().as<float>();
-        return widen_for_literal_fit(runtime_type, v, lit_type);
-    }
-    case builtin_eid::f64: {
-        double_t v = lit.value().as<double_t>();
-        return widen_for_literal_fit(runtime_type, v, lit_type);
-    }
+        return type_with_decimal_operand_of_division(runtime_type, lit.value().as<numetron::decimal_view>());
+    case builtin_eid::f16:
+    case builtin_eid::f32:
+    case builtin_eid::f64:
+        // not by the value: n / (2.0 as f64) isn't an integer division
+        return strongest_numeric_type(runtime_type, lit_type);
     default:
         THROW_NOT_IMPLEMENTED_ERROR("numeric_literal_div_pattern: unsupported literal type"sv);
     }

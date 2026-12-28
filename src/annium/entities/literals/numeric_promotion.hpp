@@ -271,9 +271,28 @@ bool can_convert_constexpr_value_safely(SourceValue const& source_val, builtin_e
             default:
                 return false;
         }
+    } else {
+        // f16, f32, f64: whatever a runtime value can be cast to, and a narrower type if it holds this very value
+        if (is_always_safe_runtime_conversion(source_type, target_type)) {
+            return target_type != builtin_eid::decimal || std::isfinite(static_cast<double_t>(source_val));
+        }
+        double_t value = static_cast<double_t>(source_val);
+        switch (target_type) {
+        case builtin_eid::f16:
+            return !std::isfinite(value) || static_cast<double_t>(static_cast<float>(numetron::float16_cast(value))) == value;
+        case builtin_eid::f32:
+            return !std::isfinite(value) || static_cast<double_t>(static_cast<float>(value)) == value;
+        case builtin_eid::f64:
+        case builtin_eid::decimal:
+            return false; // safe for any source, see above
+        default: {
+            // the integers up to 2^63, NaN isn't one of them
+            if (!(std::abs(value) < 9223372036854775808.0) || std::trunc(value) != value) return false;
+            numetron::integer ival{ static_cast<int64_t>(value) };
+            return can_convert_constexpr_value_safely(static_cast<numetron::integer_view>(ival), builtin_eid::integer, target_type);
+        }
+        }
     }
-
-    return false;
 }
 
 // Finds the smallest numeric type T such that `runtime_type` safely converts into T (or T is
@@ -307,10 +326,15 @@ builtin_eid widen_for_literal_fit(builtin_eid runtime_type, LiteralValue const& 
 // as a floating literal of other languages is, so only a value beyond the type's range can't.
 bool is_in_floating_range(numetron::decimal_view value, builtin_eid target_type);
 
-// The type of a division or a remainder of a runtime `runtime_type` and a decimal constant. The other operators take
-// `decimal` when no floating type holds the constant exactly (0.1); these two have no runtime form for `decimal`, so the
-// constant is rounded to a floating type of the runtime operand instead. `decimal`, if the runtime operand isn't floating.
-builtin_eid widen_for_decimal_operand_of_division(builtin_eid runtime_type, numetron::decimal_view literal_value);
+// The type of a division or a remainder of a runtime `runtime_type` and a decimal constant. These two have no runtime form
+// for `decimal`, which the other operators take, so beside a floating operand the constant is rounded to the operand's
+// type. `decimal` (an error for the caller) beside any other operand, and if the constant is out of the type's range or
+// would become 0.
+builtin_eid type_with_decimal_operand_of_division(builtin_eid runtime_type, numetron::decimal_view literal_value);
+
+// `value` (a number or a bool) as `target_type`: the runtime form of an implicit cast, for the pairs of
+// is_always_safe_runtime_conversion.
+smart_blob convert_numeric(smart_blob const& value, builtin_eid target_type);
 
 smart_blob integer_view_to_numeric(numetron::integer_view source_val, builtin_eid target_type);
 
@@ -329,9 +353,7 @@ smart_blob floating_point_to_numeric(T source_val, builtin_eid target_type)
         if constexpr (std::is_same_v<numetron::decimal_view, T>) {
             return decimal_blob_result(source_val);
         } else {
-            // to do: convert float to decimal without going through string
-            numetron::decimal d{(std::ostringstream{} << source_val).str()};
-            return decimal_blob_result(d);
+            return smart_blob{ decimal_blob_result(numetron::decimal_view{ source_val }) }.allocate(); // the shortest decimal, as at run time
         }
     default:
         // all integral types here

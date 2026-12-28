@@ -96,6 +96,9 @@ public:
         session(fn_compiler_context&, prepared_call const&);
 
         bool has_more_positioned_arguments() const noexcept;
+
+        // is `target_type`, to which the argument has been cast, a numeric type other than the argument's own?
+        bool is_numeric_conversion(argument_descriptor_t const&, entity_identifier target_type);
         std::expected<bool, error_storage> use_next_positioned_argument(argument_descriptor_t *);
         std::expected<bool, error_storage> use_next_positioned_argument(expected_result_t const&, argument_descriptor_t*);
         std::expected<bool, error_storage> use_named_argument(identifier name, expected_result_t const&, argument_descriptor_t*);

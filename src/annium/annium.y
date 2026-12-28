@@ -194,7 +194,7 @@ void annium_lang::parser::error(const location_type& loc, const std::string& msg
 
 // 15 priority
 %right ASSIGN
-%left AS
+%left CASTTYPE // `expr as type`, once the type is read: a `|`, `->` or `[` after it continues the type (the token AS is below)
 
 // 14 priority
 %left LOGIC_OR
@@ -221,6 +221,9 @@ void annium_lang::parser::error(const location_type& loc, const std::string& msg
 
 // 5 priority
 %left ASTERISK SLASH PERCENT
+
+// `as` takes the nearest operand: x + 0.05 as f64 is x + (0.05 as f64); an unary operator binds tighter: -1 as i8 is (-1) as i8
+%left AS
 
 // 4 priority
 %right ARROW
@@ -1246,7 +1249,7 @@ syntax-expression-base:
             $$ = syntax_expression{ $lexpr.location, std::move(fnt) }; 
         }
 //////////////////////////// 15 priority
-    | syntax-expression[lexpr] AS type-expr[rexpr]
+    | syntax-expression[lexpr] AS type-expr[rexpr] %prec CASTTYPE
         { $$ = syntax_expression{ std::move($AS), binary_expression{ binary_operator_type::CAST, ctx.make_span_for_args<opt_named_expression_t>(std::move($lexpr), std::move($rexpr)) } }; }
     ;
 

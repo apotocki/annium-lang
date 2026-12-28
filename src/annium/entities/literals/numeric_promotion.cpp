@@ -107,32 +107,19 @@ bool is_in_floating_range(numetron::decimal_view value, builtin_eid target_type)
     }
 }
 
-builtin_eid widen_for_decimal_operand_of_division(builtin_eid runtime_type, numetron::decimal_view literal_value)
+builtin_eid type_with_decimal_operand_of_division(builtin_eid runtime_type, numetron::decimal_view literal_value)
 {
-    builtin_eid exact = widen_for_literal_fit(runtime_type, literal_value, builtin_eid::decimal);
-    if (exact != builtin_eid::decimal) return exact;
+    if (!is_in_floating_range(literal_value, runtime_type)) return builtin_eid::decimal;
+    if (!literal_value.significand()) return runtime_type;
 
-    // the constant must stay finite and, unless it is 0, not become 0: a divisor
+    // a constant that isn't 0 must not become 0: a divisor
+    bool is_zero;
     switch (runtime_type) {
-    case builtin_eid::f16: {
-        numetron::float16 v = numetron::float16_cast(literal_value);
-        if (v.is_finit() && static_cast<float>(v) != 0) return builtin_eid::f16;
-        [[fallthrough]];
+    case builtin_eid::f16: is_zero = static_cast<float>(numetron::float16_cast(literal_value)) == 0; break;
+    case builtin_eid::f32: is_zero = static_cast<float>(literal_value) == 0; break;
+    default: is_zero = static_cast<double_t>(literal_value) == 0; break;
     }
-    case builtin_eid::f32: {
-        float v = static_cast<float>(literal_value);
-        if (std::isfinite(v) && v != 0) return builtin_eid::f32;
-        [[fallthrough]];
-    }
-    case builtin_eid::f64: {
-        double_t v = static_cast<double_t>(literal_value);
-        if (std::isfinite(v) && v != 0) return builtin_eid::f64;
-        break;
-    }
-    default:
-        break;
-    }
-    return builtin_eid::decimal;
+    return is_zero ? builtin_eid::decimal : runtime_type;
 }
 
 smart_blob integer_view_to_numeric(numetron::integer_view source_val, builtin_eid target_type)
@@ -266,6 +253,22 @@ builtin_eid numeric_builtin_eid_of(blob_result const& b)
     case blob_type::flt64: return builtin_eid::f64;
     default:
         THROW_INTERNAL_ERROR("numeric_builtin_eid_of: blob is not a numeric type"sv);
+    }
+}
+
+smart_blob convert_numeric(smart_blob const& value, builtin_eid target_type)
+{
+    switch (numeric_builtin_eid_of(*value)) {
+    case builtin_eid::f16:
+        return floating_point_to_numeric(value.as<numetron::float16>(), target_type).allocate();
+    case builtin_eid::f32:
+        return floating_point_to_numeric(value.as<float>(), target_type).allocate();
+    case builtin_eid::f64:
+        return floating_point_to_numeric(value.as<double_t>(), target_type).allocate();
+    case builtin_eid::decimal:
+        return floating_point_to_numeric(value.as<numetron::decimal_view>(), target_type).allocate();
+    default:
+        return integer_view_to_numeric(value.as<numetron::integer_view>(), target_type).allocate();
     }
 }
 

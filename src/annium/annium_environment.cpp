@@ -1786,6 +1786,7 @@ environment::environment()
     //set_extern<builtin_fn_pattern>("to_string(_)->string"sv, &annium_tostring);
     builtin_eids_[(size_t)builtin_eid::to_integer] = set_builtin_extern("__to_integer(runtime)->integer"sv, &annium_to_integer);
     builtin_eids_[(size_t)builtin_eid::int2dec] = set_builtin_extern("__int2dec(runtime)->decimal"sv, &annium_int2dec);
+    builtin_eids_[(size_t)builtin_eid::convert_numeric] = set_builtin_extern("__convert_numeric(runtime, runtime u32)->any"sv, &annium_convert_numeric);
     //set_extern<builtin_fn_pattern>("implicit_cast(mut integer)->float"sv, &annium_int2flt);
     set_builtin_extern("__to_i8(runtime @numeric)->i8"sv, &annium_numeric_to_i8);
     set_builtin_extern("__to_u8(runtime @numeric)->u8"sv, &annium_numeric_to_ui8);

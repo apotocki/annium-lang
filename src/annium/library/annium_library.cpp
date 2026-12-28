@@ -1050,6 +1050,16 @@ void annium_int2dec(vm::context& ctx)
     ctx.stack_back().replace(std::move(res));
 }
 
+// stack: value, the builtin_eid of the target type
+void annium_convert_numeric(vm::context& ctx)
+{
+    builtin_eid target_type = static_cast<builtin_eid>(ctx.stack_back().as<uint32_t>());
+    smart_blob res = convert_numeric(ctx.stack_back(1), target_type);
+
+    ctx.stack_pop();
+    ctx.stack_back().replace(std::move(res));
+}
+
 void annium_int2flt(vm::context& ctx)
 {
     auto ival = ctx.stack_back().as<numetron::integer_view>();
